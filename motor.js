@@ -194,7 +194,7 @@
       <p class="peq">Escoge tu animalito</p>
       <div class="avas">${AVAS.map((a, i) => `<label><input type="radio" name="pava" value="${a}" ${i ? '' : 'checked'}><span>${a}</span></label>`).join('')}</div>
       <div class="acc"><button class="btn" data-a="listo">¡A jugar!</button>${primera ? '' : '<button class="btn2" data-a="volver">Volver</button>'}</div>`, acc, true);
-    const i = $('pnom'); i.focus(); i.onkeydown = e => { if (e.key == 'Enter') { e.preventDefault(); $('mcard').querySelector('[data-a=listo]').click() } };
+    const i = $('pnom'); if (!matchMedia('(pointer:coarse)').matches) i.focus(); i.onkeydown = e => { if (e.key == 'Enter') { e.preventDefault(); $('mcard').querySelector('[data-a=listo]').click() } };
   }
   const estrellas = (n, v) => n.inv ? (v <= n.meta[2] ? 3 : v <= n.meta[1] ? 2 : v <= n.meta[0] ? 1 : 0) : n.meta.filter(m => v >= m).length;
 

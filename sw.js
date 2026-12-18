@@ -2,7 +2,7 @@
    Con internet SIEMPRE trae primero lo más nuevo de la página y del código (así los cambios llegan solos);
    la copia guardada solo se usa sin conexión. Las imágenes sí salen primero de la copia (casi nunca cambian).
    Al publicar cambios, subir la VERSION. */
-const VERSION = 'mundo-paco-v5';
+const VERSION = 'mundo-paco-v6';
 const BASE = [
   './', 'index.html', 'motor.js', 'paco-anim.js', 'manifest.webmanifest',
   'juegos/bosque.js', 'juegos/mar.js', 'juegos/dulces.js', 'juegos/dinos.js', 'juegos/espacio.js',

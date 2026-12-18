@@ -107,8 +107,7 @@ body.jugando .ayuda{display:none}
    #app es lo que se gira; #desliza es lo que se baja con el dedo (el tablero). */
 @media (orientation:portrait) and (pointer:coarse){
   html,body{overflow:hidden;height:100%}
-  :root{--W:100vh;--H:100vw}
-  @supports (height:100dvh){:root{--W:100dvh}}
+  :root{--W:var(--altoReal,100vh);--H:var(--anchoReal,100vw)}
   #app{position:fixed;top:0;left:0;width:var(--W);height:var(--H);transform-origin:top left;transform:rotate(90deg) translateY(-100%);overflow:hidden}
   #desliza{position:relative;height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
   #modal .card{max-height:calc(var(--H) - 24px);overflow:auto}
@@ -125,15 +124,15 @@ body.jugando .ayuda{display:none}
   body.jugando .chip{text-align:center;font-size:14px;padding:4px 6px;white-space:normal;line-height:1.15}
   body.jugando #escena{width:min(calc(var(--W) - var(--lado) - 14px),calc((var(--H) - 10px)*1.6))}
   body.jugando #escena.html{flex:1;width:calc(var(--W) - var(--lado) - 14px);margin:5px auto}
-  body.jugando .card{padding:10px 14px;max-width:min(600px,calc(var(--W) - 30px));border-top-width:6px}
-  body.jugando .card img{width:72px;margin-top:-20px}
-  body.jugando .card img.mlogo{display:none}
-  body.jugando .card h3{font-size:24px;margin:0 0 2px}
-  body.jugando .card p{margin:2px 0}
-  body.jugando .card .metas{display:none}
-  body.jugando .est{font-size:34px}
-  body.jugando .acc{flex-wrap:nowrap;gap:8px;margin-top:8px}
-  body.jugando .acc button{padding:4px 12px;white-space:nowrap}
+  .card{padding:10px 14px;max-width:min(600px,calc(var(--W) - 30px));border-top-width:6px}
+  .card img{width:72px;margin-top:-20px}
+  .card img.mlogo{display:none}
+  .card h3{font-size:24px;margin:0 0 2px}
+  .card p{margin:2px 0}
+  .card .metas{display:none}
+  .est{font-size:34px}
+  .acc{flex-wrap:nowrap;gap:8px;margin-top:8px}
+  .acc button{padding:4px 12px;white-space:nowrap}
 }
 /* Celular y tablet: pantalla limpia. La franja café desaparece; quedan botoncitos flotando sobre el tablero
    que se van al bajar, y el tablero va de borde a borde */
@@ -175,6 +174,20 @@ body.jugando .ayuda{display:none}
 .avas input:focus-visible + span{outline:3px solid var(--oro)}
 @media (max-width:600px){h1{font-size:20px;white-space:nowrap}}
 .aviso{background:#fff3cd;color:#5a4300;border-radius:12px;padding:10px 14px;margin:0 0 12px}
+/* Pantallas bajas (celular acostado o app girada): ventanas compactas que caben completas */
+@media (max-height:500px),(orientation:portrait) and (pointer:coarse){
+  #modal{padding:8px}
+  .card{max-height:calc(var(--H,100vh) - 16px);overflow:auto}
+  .card img.mlogo-top{width:64px;margin:0 auto}
+  .card img.mlogo-top + img{display:none}
+  .card .pnom{font-size:20px;padding:5px 12px;margin:2px 0;max-width:260px}
+  .card .avas{flex-wrap:nowrap;gap:4px}
+  .card .avas span{width:40px;height:40px;font-size:24px;border-radius:10px}
+  .jugadores{grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px;margin:6px 0 2px}
+  .jug{min-height:70px;padding:6px 4px;font-size:15px}
+}
+/* App girada: Paco del tablero a su tamaño normal (no el de celular angosto) */
+@media (orientation:portrait) and (pointer:coarse){#mapaW #tok{width:7%}}
 </style>
 </head>
 <body>
@@ -458,6 +471,15 @@ let rsz=0;addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(()=>{i
 function verJugador(){const p=PJ.perfil,b=$('jugador');b.hidden=!p;if(p)b.innerHTML=`<span>${p.ava}</span>${PJ.esc(p.nom)}`}
 $('jugador').onclick=()=>PJ.elegirJugador();
 PJ.onPerfil=()=>{tok.x=0;verJugador();pintarMapa();window.scrollTo({top:0});$('desliza').scrollTop=0};
+
+/* ---------- Medida real de la pantalla para la app girada ---------- */
+function medirPantalla(){
+  const p=document.createElement('div');p.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;visibility:hidden;pointer-events:none';
+  document.documentElement.appendChild(p);const r=p.getBoundingClientRect();p.remove();
+  const h=Math.max(r.height,innerHeight),w=Math.max(r.width,innerWidth);
+  document.documentElement.style.setProperty('--altoReal',h+'px');document.documentElement.style.setProperty('--anchoReal',w+'px');
+}
+medirPantalla();addEventListener('resize',medirPantalla);if(window.visualViewport)visualViewport.addEventListener('resize',medirPantalla);
 
 /* ---------- App instalable ---------- */
 if('serviceWorker' in navigator&&location.protocol==='https:'){

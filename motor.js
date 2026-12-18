@@ -35,11 +35,23 @@
   }
 
   /* ---------- Sonido ---------- */
+  /* En celular (sobre todo iPhone) el sonido solo arranca dentro de un toque del niño y se apaga al salir de la app:
+     se crea y se "despierta" en cada toque. audioSession 'playback' hace que suene aunque el iPhone esté en silencio. */
   let ac, mudo = false;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  function despertar() {
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';
+      if (!ac && AC) { ac = new AC(); const b = ac.createBuffer(1, 1, 22050), s0 = ac.createBufferSource(); s0.buffer = b; s0.connect(ac.destination); s0.start(0) }
+      if (ac && ac.state !== 'running') ac.resume();
+    } catch (e) { }
+  }
+  for (const ev of ['pointerdown', 'touchend', 'keydown']) addEventListener(ev, despertar, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) despertar() });
   function son(f, d = .08, tipo = 'triangle') {
     if (mudo) return;
     try {
-      ac = ac || new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+      if (!ac) despertar(); if (!ac) return; if (ac.state !== 'running') ac.resume(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
       o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(.14, t); g.gain.exponentialRampToValueAtTime(.001, t + d + .1);
       o.connect(g).connect(ac.destination); o.start(); o.stop(t + d + .12);
     } catch (e) { }

@@ -132,7 +132,7 @@ body.jugando .ayuda{display:none}
 }
 /* Botón para instalar la app */
 .instalar{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 12px;background:linear-gradient(#ffd866,#f5b512);color:#3a2408;box-shadow:0 4px 0 #b9850b;font-size:18px}
-@media (max-width:600px){#tok{width:11%}.barra{flex-wrap:nowrap;gap:8px;padding:6px 10px}.barra img{width:40px;height:40px}.total{font-size:16px;padding:2px 10px}.ico{padding:4px 10px}}
+@media (max-width:600px){#tok{width:17%}.barra{flex-wrap:nowrap;gap:8px;padding:6px 10px}.barra img{width:40px;height:40px}.total{font-size:16px;padding:2px 10px}.ico{padding:4px 10px}}
 /* Logo Bentley Kids */
 .barra img.logo{width:auto;height:58px;filter:drop-shadow(0 2px 3px #0006)}
 .marcaJuego{height:52px;width:auto;padding:3px 6px;background:#fff;border-radius:12px;box-shadow:0 2px 6px #0002}
@@ -153,7 +153,7 @@ body.jugando .ayuda{display:none}
 .avas span{display:grid;place-items:center;width:52px;height:52px;font-size:32px;border-radius:14px;background:#f3e7d6;cursor:pointer}
 .avas input:checked + span{background:#ffd866;box-shadow:0 0 0 3px #b9850b}
 .avas input:focus-visible + span{outline:3px solid var(--oro)}
-@media (max-width:600px){.barra img.logo{height:44px}h1{font-size:24px}}
+@media (max-width:600px){.barra img.logo{height:40px}h1{font-size:20px;white-space:nowrap}}
 .aviso{background:#fff3cd;color:#5a4300;border-radius:12px;padding:10px 14px;margin:0 0 12px}
 </style>
 </head>
@@ -212,7 +212,7 @@ if(!PJ.RET)$('sinAnim').hidden=false;
 
 
 /* ---------- El mundo: 5 mundos de fantasía, 4 juegos cada uno ---------- */
-const VH=1950;
+const VH0=1950;let VH=VH0;
 const ZONAS=[
   {nom:'Bosque mágico',y0:0,y1:400,juegos:['miel','globos','memo','corre']},
   {nom:'Fondo del mar',y0:400,y1:770,juegos:['pesca','igual','cuenta','cofres']},
@@ -223,6 +223,7 @@ const ZONAS=[
 /* Nombres de los juegos que todavía no están listos (se ven como "Muy pronto") */
 const PRONTO={pesca:'Pesca submarina',igual:'¿Cuál es igual?',cuenta:'Cuenta los peces',cofres:'Cofres del tesoro',torre:'Torre de pasteles',clasifica:'Dulces por colores',simon:'Paco dice',helado:'Helado altísimo',huevos:'Huevos de dino',carril:'Huye en el carrito',sombras:'¿De quién es la sombra?',volcan:'Sube el volcán',cohete:'Cohete de Paco',estrellas:'Estrellas fugaces',marciano:'Alimenta al marciano',planetas:'Planetas en orden'};
 /* Juegos ya adaptados a los mundos de fantasía. Los demás siguen con el tema viejo y no se muestran. */
+const Z0=ZONAS.map(z=>[z.y0,z.y1]);
 const LISTOS=new Set(ZONAS.flatMap(z=>z.juegos));
 /* Camino en zigzag: posiciones de las casillas */
 const POS=[[170,250],[420,320],[660,250],[850,340],
@@ -232,6 +233,20 @@ const POS=[[170,250],[420,320],[660,250],[850,340],
            [640,1620],[380,1680],[150,1770],[470,1840]];
 const LISTA=ZONAS.flatMap(z=>z.juegos.map(id=>({id,zona:z.nom})));
 LISTA.forEach((n,i)=>{n.x=POS[i][0];n.y=POS[i][1]});
+/* Vista del tablero: en computador se ve todo el ancho; en celular se acerca al centro (el doble de grande)
+   y el camino se angosta para que quepa: el niño baja con el dedo para recorrer los mundos */
+const VISTA={x:0,w:1000,movil:null};
+function ajustarVista(){
+  const movil=$('mapaW').clientWidth<600;
+  if(movil===VISTA.movil)return;
+  VISTA.movil=movil;VISTA.x=movil?250:0;VISTA.w=movil?500:1000;
+  /* en celular el tablero se estira hacia abajo para que las casillas y los dibujos respiren */
+  const ey=movil?1.7:1;VH=Math.round(VH0*ey);
+  ZONAS.forEach((z,i)=>{z.y0=Math.round(Z0[i][0]*ey);z.y1=Math.round(Z0[i][1]*ey)});
+  LISTA.forEach((n,i)=>{n.x=movil?500+(POS[i][0]-500)*.5:POS[i][0];n.y=Math.round(POS[i][1]*ey)});
+  $('tablero').setAttribute('viewBox',`${VISTA.x} 0 ${VISTA.w} ${VH}`);
+  tok.x=0;tok.camino=[];
+}
 PJ.setMundo(LISTA.map(n=>n.id).filter(id=>LISTOS.has(id)));
 /* Todos los juegos abiertos: a los 3-6 años es mejor que el niño escoja. Poner false para desbloquear juego a juego con estrellas. */
 const TODO_ABIERTO=true;
@@ -252,7 +267,7 @@ function palmaS(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})"><
 function huevoS(x,y,s,col){return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cy="4" rx="18" ry="5" fill="#2a1a10" opacity=".15"/><path d="M0 -40Q20 -40 20 -12Q20 4 0 4Q-20 4 -20 -12Q-20 -40 0 -40Z" fill="#fff6e6"/><circle cx="-6" cy="-24" r="4" fill="${col}"/><circle cx="7" cy="-12" r="5" fill="${col}"/><circle cx="8" cy="-30" r="3" fill="${col}"/></g>`}
 function planetaS(x,y,r,col,anillo){return `<g transform="translate(${x} ${y})">${anillo?`<ellipse rx="${r*1.8}" ry="${r*.45}" fill="none" stroke="${anillo}" stroke-width="5" opacity=".9"/>`:''}<circle r="${r}" fill="${col}"/><circle cx="${-r*.3}" cy="${-r*.3}" r="${r*.35}" fill="#fff" opacity=".25"/>${anillo?`<path d="M${-r*1.8} 0A${r*1.8} ${r*.45} 0 0 0 ${r*1.8} 0" fill="none" stroke="${anillo}" stroke-width="5"/>`:''}</g>`}
 function coheteS(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s}) rotate(30)"><path d="M0 -50Q18 -30 18 10H-18Q-18 -30 0 -50Z" fill="#fff"/><path d="M-18 0L-30 22H-14ZM18 0L30 22H14Z" fill="#e8453c"/><circle cy="-16" r="8" fill="#5cc8ff" stroke="#8a5016" stroke-width="3"/><path d="M-10 12Q0 40 10 12Z" fill="#ffb347"/></g>`}
-function cartel(x,y,txt){const w=txt.length*15+40;return `<g transform="translate(${x} ${y})"><rect x="${-w/2}" y="-24" width="${w}" height="48" rx="14" fill="#382B26"/><rect x="${-w/2+5}" y="-19" width="${w-10}" height="38" rx="10" fill="none" stroke="#DBAD81" stroke-width="2" stroke-dasharray="4 4"/><text y="9" text-anchor="middle" font-size="26" font-weight="800" fill="#DBAD81">${txt}</text></g>`}
+function cartel(x,y,txt){const w=txt.length*15+40;if(VISTA.w<1000)x=clamp(x,VISTA.x+w/2+14,VISTA.x+VISTA.w-w/2-14);return `<g class="cartel" transform="translate(${x} ${y})"><rect x="${-w/2}" y="-24" width="${w}" height="48" rx="14" fill="#382B26"/><rect x="${-w/2+5}" y="-19" width="${w-10}" height="38" rx="10" fill="none" stroke="#DBAD81" stroke-width="2" stroke-dasharray="4 4"/><text y="9" text-anchor="middle" font-size="26" font-weight="800" fill="#DBAD81">${txt}</text></g>`}
 function ola(y,col){return `<path d="M0 ${y}${[0,1,2,3,4,5,6,7,8,9].map(i=>`q25 -14 50 0t50 0`).join('')}V${y+40}H0Z" fill="${col}"/>`}
 
 function fondoZonas(){
@@ -267,7 +282,7 @@ function fondoZonas(){
   ${[[40,300,'#ff8ab3'],[230,350,'#fff'],[500,300,'#b08cff'],[740,380,'#ffd23c'],[950,300,'#ff8ab3'],[330,260,'#fff']].map(([a,b,col])=>florS(a,b,col)).join('')}
   ${[[150,90],[420,60],[700,100],[880,70],[620,230]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="7" fill="#fff6a0" opacity=".8"/>`).join('')}
   ${cartel(820,40,'Bosque mágico')}
-  <g transform="translate(470 18)"><rect x="-6" y="-4" width="118" height="114" rx="18" fill="#fff" opacity=".85"/><image href="img/logo-bentley-kids.png" x="0" y="0" width="106" height="98"/></g>
+  <g transform="translate(${VISTA.movil?262:470} 18)"><rect x="-6" y="-4" width="118" height="114" rx="18" fill="#fff" opacity=".85"/><image href="img/logo-bentley-kids.png" x="0" y="0" width="106" height="98"/></g>
 
   <!-- 2. Fondo del mar -->
   ${ola(z[1].y0-10,'#4fb3e6')}
@@ -310,14 +325,23 @@ function fondoZonas(){
   <circle cx="70" cy="${z[4].y0+60}" r="26" fill="#f4f1e0"/><circle cx="62" cy="${z[4].y0+52}" r="5" fill="#d8d2b8"/><circle cx="80" cy="${z[4].y0+70}" r="7" fill="#d8d2b8"/>
   ${coheteS(260,z[4].y0+90,1)}
   ${[[700,z[4].y1-200],[80,z[4].y1-40]].map(([a,b])=>`<path d="M${a} ${b}l6 -14l6 14l14 2l-10 10l3 14l-13 -7l-13 7l3 -14l-10 -10z" fill="#ffd23c"/>`).join('')}
-  ${cartel(820,z[4].y0+230,'Espacio')}`;
+  ${cartel(820,z[4].y0+230,'Espacio')}
+  ${VISTA.movil?`<!-- En celular se ve solo el centro: más dibujos a los lados para que cada mundo se vea lleno -->
+  ${hongoS(725,z[0].y1-60,.9,'#e8453c')}${florS(280,z[0].y1-30,'#ff8ab3')}${florS(720,z[0].y1-130,'#b08cff')}
+  ${pezS(720,z[1].y0+330,1,'#ff8ab3',-1)}${pezS(285,z[1].y0+470,.9,'#ffd23c')}${algaS(735,z[1].y1-40,110)}
+  ${paletaS(275,z[2].y0+330,.7,'#7ad3ff')}${bastonS(715,z[2].y0+470,.8)}${pastelS(285,z[2].y1-130,.8)}
+  ${dinoS(300,z[3].y0+460,.75,'#ffb347')}${palmaS(735,z[3].y1-140,.8)}${dinoS(720,z[3].y1-40,.6,'#b08cff',-1)}${huevoS(290,z[3].y1-60,.8,'#5cc8ff')}
+  ${planetaS(715,z[4].y0+140,28,'#ff8ab3')}${coheteS(285,z[4].y1-200,.8)}${planetaS(290,z[4].y0+420,22,'#7ad36a','#c7f0b8')}`:''}`;
 }
 
 function pintarMapa(){
   let d=`M${LISTA[0].x} ${LISTA[0].y}`;
   for(let i=1;i<LISTA.length;i++){const a=LISTA[i-1],b=LISTA[i],my=(a.y+b.y)/2;d+=` C${a.x} ${my},${b.x} ${my},${b.x} ${b.y}`}
-  /* En el celular las casillas se agrandan para que el dedo de un niño atine */
-  const kN=$('mapaW').clientWidth<600?1.45:1;
+  ajustarVista();
+  /* En el celular las casillas se agrandan un poco más para que el dedo de un niño atine */
+  const kN=VISTA.movil?1.15:1;
+  /* En celular los nombres largos van en dos renglones para no salirse de la pantalla */
+  const rotulo=nom=>{if(!VISTA.movil||nom.length<13)return `<tspan x="0">${nom}</tspan>`;const m=nom.length/2;let k=-1;for(let j=0;j<nom.length;j++)if(nom[j]===' '&&(k<0||Math.abs(j-m)<Math.abs(k-m)))k=j;return k<0?`<tspan x="0">${nom}</tspan>`:`<tspan x="0">${nom.slice(0,k)}</tspan><tspan x="0" dy="21">${nom.slice(k+1)}</tspan>`};
   const nodos=LISTA.map((n,i)=>{
     const j=PJ.JUEGOS[n.id],ok=existe(n.id)&&abierto(i),s=PJ.prog.st[n.id]||0;
     const top=ok?(s?'url(#gOro)':'url(#gBeige)'):'url(#gGris)',base=ok?(s?'#b9850b':'#a8763f'):'#9aa3ad';
@@ -327,7 +351,7 @@ function pintarMapa(){
       <ellipse cy="20" rx="46" ry="13" fill="#2a1a10" opacity=".22"/>
       <g class="b"><ellipse cy="9" rx="38" ry="20" fill="${base}"/><rect x="-38" y="-4" width="76" height="13" fill="${base}"/><ellipse cy="-4" rx="38" ry="20" fill="${top}" stroke="#fff" stroke-width="4"/>
       <text y="5" text-anchor="middle" font-size="28" font-weight="800" fill="#382B26">${i+1}</text></g>
-      ${st}<text y="86" text-anchor="middle" font-size="19" font-weight="800" fill="#382B26" paint-order="stroke" stroke="#fff" stroke-width="5">${nom}</text></g>`;
+      ${st}<text y="86" text-anchor="middle" font-size="19" font-weight="800" fill="#382B26" paint-order="stroke" stroke="#fff" stroke-width="5">${rotulo(nom)}</text></g>`;
   }).join('');
   $('tablero').innerHTML=`
   <defs>
@@ -349,6 +373,8 @@ function pintarMapa(){
   <path d="${d}" fill="none" stroke="#f3ddb8" stroke-width="26" stroke-linecap="round"/>
   <path d="${d}" fill="none" stroke="#8A5016" stroke-width="3" stroke-dasharray="8 12" stroke-linecap="round" opacity=".6"/>
   ${nodos}`;
+  /* los letreros de cada mundo van encima del camino (debajo de las casillas) */
+  const nodo1=$('tablero').querySelector('.nodo');$('tablero').querySelectorAll('g.cartel').forEach(c=>$('tablero').insertBefore(c,nodo1));
   const tot=LISTA.reduce((a,n)=>a+(PJ.prog.st[n.id]||0),0);
   $('total').innerHTML=`<b>★</b> ${tot}/${LISTA.length*3}`;
   ponerTok();
@@ -370,7 +396,7 @@ function mapLoop(ts){
   let st=Object.keys(PJ.prog.st).length?'saludo':'quieto';
   if(d>2){const v=Math.min(d,420*dt);tok.x+=dx/d*v;tok.y+=dy/d*v;st='camina';if(Math.abs(dx)>1)tok.face=dx>0?1:-1}
   else if(!tok.camino.length&&tok.listo){const f=tok.listo;tok.listo=null;f()}
-  const t=$('tok');t.style.left=(tok.x/10)+'%';t.style.top=(tok.y/VH*100)+'%';
+  const t=$('tok');t.style.left=((tok.x-VISTA.x)/VISTA.w*100)+'%';t.style.top=(tok.y/VH*100)+'%';
   if(window.PacoMapa){PacoMapa.pose({st,t:ts/1000,face:tok.face});PacoMapa.lienzo(tctx,300,360)}
   mRaf=requestAnimationFrame(mapLoop);
 }

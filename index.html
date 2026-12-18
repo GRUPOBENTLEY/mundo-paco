@@ -445,7 +445,12 @@ $('jugador').onclick=()=>PJ.elegirJugador();
 PJ.onPerfil=()=>{tok.x=0;verJugador();pintarMapa();window.scrollTo({top:0})};
 
 /* ---------- App instalable ---------- */
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  /* si llega una versión nueva mientras está abierto, recargar una vez para mostrarla */
+  const habia=!!navigator.serviceWorker.controller;let recargado=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(habia&&!recargado&&!document.body.classList.contains('jugando')){recargado=true;location.reload()}});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{});
+}
 const enApp=()=>matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone;
 const esIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let pedirInstalar=null;

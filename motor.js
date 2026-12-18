@@ -50,7 +50,7 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) despertar() });
   /* Todo el sonido pasa por "maestro": así el botón 🔊 apaga los efectos de una vez */
   let maestro = null;
-  function salida() { if (!ac) despertar(); if (!ac) return null; if (ac.state !== 'running') ac.resume(); if (!maestro) { maestro = ac.createGain(); maestro.gain.value = .9; maestro.connect(ac.destination) } return maestro }
+  function salida() { if (!ac) despertar(); if (!ac) return null; if (ac.state !== 'running') ac.resume(); if (!maestro) { const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.connect(ac.destination); maestro = ac.createGain(); maestro.gain.value = 1.6; maestro.connect(comp) } return maestro }
   /* tono que va de f0 a f1 Hz */
   function tono(f0, f1, dur, tipo = 'sine', vol = .16, espera = 0) {
     const out = salida(); if (!out || mudo) return;
@@ -99,10 +99,19 @@
   /* ---------- Música de fondo (archivo, suena aunque el iPhone esté en silencio) ---------- */
   const KM = 'pacoJuegos.musica';
   let sinMusica = localStorage.getItem(KM) === '0';
-  const musica = new Audio('sonidos/musica.m4a'); musica.loop = true; musica.preload = 'auto'; musica.volume = .35;
+  /* Cada mundo tiene su música; el tablero tiene la suya. Volumen bajo: lo que más suena son los efectos */
+  const PISTAS = { inicio: 'musica', bosque: 'bosque', mar: 'mar', dulces: 'dulces', dinos: 'dinos', espacio: 'espacio' };
+  const VOL_MUSICA = { inicio: .16, juego: .11 };
+  let pista = 'inicio';
+  const musica = new Audio('sonidos/musica.m4a?v=2'); musica.loop = true; musica.preload = 'auto'; musica.volume = VOL_MUSICA.inicio;
+  function pistaDeZona(z) { z = (z || '').toLowerCase(); return z.includes('bosque') ? 'bosque' : z.includes('mar') ? 'mar' : z.includes('dulce') ? 'dulces' : z.includes('dino') ? 'dinos' : z.includes('espacio') ? 'espacio' : 'inicio' }
+  function ponerPista(p) {
+    if (p === pista) return tocarMusica();
+    pista = p; musica.src = 'sonidos/' + PISTAS[p] + '.m4a?v=2'; musica.currentTime = 0; tocarMusica();
+  }
   function tocarMusica() {
     if (sinMusica || document.hidden) return;
-    musica.volume = document.body.classList.contains('jugando') ? .22 : .35;
+    musica.volume = pista === 'inicio' ? VOL_MUSICA.inicio : VOL_MUSICA.juego;
     if (musica.paused) musica.play().catch(() => { });
   }
   addEventListener('pointerdown', tocarMusica, { capture: true, passive: true });
@@ -259,7 +268,7 @@
   }
   function empezar(id) {
     const n = JUEGOS[id]; actual = id;
-    $('mapa').hidden = true; $('juego').hidden = false; document.body.classList.add('jugando'); pantallaCompleta(true); $('modal').hidden = true; $('jtit').textContent = n.nom;
+    $('mapa').hidden = true; $('juego').hidden = false; document.body.classList.add('jugando'); pantallaCompleta(true); ponerPista(pistaDeZona(n.zona)); $('modal').hidden = true; $('jtit').textContent = n.nom;
     $('escena').classList.toggle('html', !!n.html);
     $('capa').innerHTML = ''; $('capa').onclick = null;
     $('ayuda').textContent = n.ayuda || ''; hud('', '');
@@ -292,7 +301,7 @@
       if (!si && d.fullscreenElement && d.exitFullscreen) d.exitFullscreen().catch(() => { });
     } catch (e) { }
   }
-  function salir() { if (juego) juego.fin = 1; cancelAnimationFrame(raf); $('juego').hidden = true; $('mapa').hidden = false; document.body.classList.remove('jugando'); pantallaCompleta(false); PJ.onSalir && PJ.onSalir() }
+  function salir() { if (juego) juego.fin = 1; cancelAnimationFrame(raf); $('juego').hidden = true; $('mapa').hidden = false; document.body.classList.remove('jugando'); pantallaCompleta(false); ponerPista('inicio'); PJ.onSalir && PJ.onSalir() }
 
   /* ---------- Modal ---------- */
   let accion = {};

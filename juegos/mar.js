@@ -140,8 +140,10 @@
       }
       for (let k = 0; k < 6; k++) nuevo(true);
       s.ptr = (x, y, down) => {
-        if (!down || s.est != 'listo' || y < SUP + 10) return;
-        s.toco = 1; const p = punta(); s.est = 'baja'; s.ox = p.x; s.oy = p.y; s.hx = x; s.hy = y; s.k = 0; PJ.sfx('whoosh'); PJ.sfx('agua');
+        if (!down || s.est != 'listo' || y < SUP - 20) return;
+        /* ayuda para dedos pequeños: el anzuelo persigue al pez más cercano al toque (hasta 140 px) */
+        let obj = null, dm = 140; for (const i of s.it) { const d = Math.hypot(i.x - x, i.y - y); if (d < dm) { dm = d; obj = i } }
+        s.obj = obj; s.toco = 1; const p = punta(); s.est = 'baja'; s.ox = p.x; s.oy = p.y; s.hx = obj ? obj.x : x; s.hy = obj ? obj.y : Math.max(y, SUP + 30); s.k = 0; PJ.sfx('whoosh'); PJ.sfx('agua');
       };
       s.up = dt => {
         s.t -= dt; s.reloj += dt; s.bx = 300 + Math.sin(s.reloj * .5) * 12;
@@ -149,9 +151,10 @@
         s.it = s.it.filter(i => i.x > -90 && i.x < W + 90);
         s.sp -= dt; if (s.it.length < 8 && s.sp <= 0) { nuevo(false); s.sp = rnd(.4, .9) }
         if (s.est == 'baja') {
+          if (s.obj && s.it.includes(s.obj)) { s.hx = s.obj.x; s.hy = s.obj.y }  // sigue al pez escogido
           s.k = Math.min(1, s.k + dt * 2.6);
           const hx = s.ox + (s.hx - s.ox) * s.k, hy = s.oy + (s.hy - s.oy) * s.k;
-          for (const i of s.it) if (Math.hypot(i.x - hx, i.y - hy) < 52) { s.presa = i; break }
+          for (const i of s.it) if (Math.hypot(i.x - hx, i.y - hy) < (i === s.obj ? 70 : 52)) { s.presa = i; break }
           if (s.presa) { s.it.splice(s.it.indexOf(s.presa), 1); s.hx = hx; s.hy = hy; s.est = 'sube'; PJ.sfx('burbuja') }
           else if (s.k >= 1) { s.est = 'sube'; PJ.tono(500, 300, .15, 'sine', .08) }
         } else if (s.est == 'sube') {

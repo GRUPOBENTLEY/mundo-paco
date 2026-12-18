@@ -61,7 +61,7 @@
     crear() {
       const SUELO = H - 36, PH = 125, T = 40;
       const s = { px: W / 2, tx: W / 2, vx: 0, it: [], t: T, pts: 0, sp: .5, e: 0, fx: [], hurt: 0, face: 0, toco: 0 };
-      s.ptr = x => { s.tx = x; s.toco = 1 };
+      s.ptr = (x, y, down) => { s.tx = x; s.toco = 1; if (down) sonar('paso', () => PJ.tono(420, 640, .07, 'sine', .1), 160) };
       s.up = dt => {
         s.e += dt; s.t -= dt; s.hurt -= dt;
         const k = (PJ.teclas.ArrowRight ? 1 : 0) - (PJ.teclas.ArrowLeft ? 1 : 0); if (k) { s.tx = s.px + k * 60; s.toco = 1 }

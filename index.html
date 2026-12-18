@@ -130,8 +130,23 @@ body.jugando .ayuda{display:none}
   body.jugando .acc{flex-wrap:nowrap;gap:8px;margin-top:8px}
   body.jugando .acc button{padding:4px 12px;white-space:nowrap}
 }
+/* Celular y tablet: pantalla limpia. La franja café desaparece; quedan botoncitos flotando sobre el tablero
+   que se van al bajar, y el tablero va de borde a borde */
+@media (pointer:coarse),(max-height:600px){
+  header{position:absolute;left:0;right:0;top:0;background:none;box-shadow:none;pointer-events:none}
+  header .barra{max-width:none;padding:calc(6px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 0 calc(8px + env(safe-area-inset-left));flex-wrap:nowrap;gap:6px}
+  header .barra>*{pointer-events:auto}
+  header h1{display:none}
+  .barra img.logo{height:34px;padding:4px 8px;background:#382b26b3;border-radius:12px;filter:none}
+  header .ico,header .total{background:#382b26b3;color:#fff;font-size:15px;padding:4px 10px;min-height:34px;border-radius:999px;box-shadow:0 2px 6px #0003}
+  main{max-width:none;padding:0}
+  #mapa .nota{display:none}
+  #mapaW{border-radius:0;box-shadow:none}
+  button.instalar{position:fixed;z-index:4;right:calc(10px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));margin:0;font-size:15px;padding:8px 14px;border-radius:999px}
+}
 /* Botón para instalar la app */
 .instalar{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 12px;background:linear-gradient(#ffd866,#f5b512);color:#3a2408;box-shadow:0 4px 0 #b9850b;font-size:18px}
+.instalar[hidden]{display:none}
 @media (max-width:600px){#tok{width:17%}.barra{flex-wrap:nowrap;gap:8px;padding:6px 10px}.barra img{width:40px;height:40px}.total{font-size:16px;padding:2px 10px}.ico{padding:4px 10px}}
 /* Logo Bentley Kids */
 .barra img.logo{width:auto;height:58px;filter:drop-shadow(0 2px 3px #0006)}
@@ -153,7 +168,7 @@ body.jugando .ayuda{display:none}
 .avas span{display:grid;place-items:center;width:52px;height:52px;font-size:32px;border-radius:14px;background:#f3e7d6;cursor:pointer}
 .avas input:checked + span{background:#ffd866;box-shadow:0 0 0 3px #b9850b}
 .avas input:focus-visible + span{outline:3px solid var(--oro)}
-@media (max-width:600px){.barra img.logo{height:40px}h1{font-size:20px;white-space:nowrap}}
+@media (max-width:600px){h1{font-size:20px;white-space:nowrap}}
 .aviso{background:#fff3cd;color:#5a4300;border-radius:12px;padding:10px 14px;margin:0 0 12px}
 </style>
 </head>
@@ -170,7 +185,7 @@ body.jugando .ayuda{display:none}
 <main>
   <section id="mapa">
     <p class="aviso" id="sinAnim" hidden>No se pudieron cargar las animaciones de Paco. Recarga la página.</p>
-    <button class="instalar" id="instalar" hidden>📲 Instalar Mundo Paco en el celular</button>
+    <button class="instalar" id="instalar" hidden>📲 Instalar app</button>
     <p class="nota">Toca un juego y Paco camina hasta él. Explora el Bosque mágico, el Fondo del mar, la Tierra de dulces, los Dinosaurios y el Espacio.</p>
     <div id="mapaW">
       <svg id="tablero" viewBox="0 0 1000 1950" role="img" aria-label="Mundo Paco: cinco mundos con minijuegos"></svg>
@@ -236,6 +251,7 @@ LISTA.forEach((n,i)=>{n.x=POS[i][0];n.y=POS[i][1]});
 /* Vista del tablero: en computador se ve todo el ancho; en celular se acerca al centro (el doble de grande)
    y el camino se angosta para que quepa: el niño baja con el dedo para recorrer los mundos */
 const VISTA={x:0,w:1000,movil:null};
+const TACTIL=matchMedia('(pointer:coarse),(max-height:600px)').matches;
 function ajustarVista(){
   const movil=$('mapaW').clientWidth<600;
   if(movil===VISTA.movil)return;
@@ -281,8 +297,8 @@ function fondoZonas(){
   ${hongoS(90,380,1.3)}${hongoS(560,360,1,'#9b72d0')}${hongoS(260,410,.9)}
   ${[[40,300,'#ff8ab3'],[230,350,'#fff'],[500,300,'#b08cff'],[740,380,'#ffd23c'],[950,300,'#ff8ab3'],[330,260,'#fff']].map(([a,b,col])=>florS(a,b,col)).join('')}
   ${[[150,90],[420,60],[700,100],[880,70],[620,230]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="7" fill="#fff6a0" opacity=".8"/>`).join('')}
-  ${cartel(820,40,'Bosque mágico')}
-  <g transform="translate(${VISTA.movil?262:470} 18)"><rect x="-6" y="-4" width="118" height="114" rx="18" fill="#fff" opacity=".85"/><image href="img/logo-bentley-kids.png" x="0" y="0" width="106" height="98"/></g>
+  ${cartel(820,TACTIL?92:40,'Bosque mágico')}
+  ${VISTA.movil?'':`<g transform="translate(470 ${TACTIL?62:18})"><rect x="-6" y="-4" width="118" height="114" rx="18" fill="#fff" opacity=".85"/><image href="img/logo-bentley-kids.png" x="0" y="0" width="106" height="98"/></g>`}
 
   <!-- 2. Fondo del mar -->
   ${ola(z[1].y0-10,'#4fb3e6')}

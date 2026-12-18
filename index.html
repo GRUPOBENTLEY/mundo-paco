@@ -188,6 +188,7 @@ body.jugando .ayuda{display:none}
 }
 /* App girada: Paco del tablero a su tamaño normal (no el de celular angosto) */
 @media (orientation:portrait) and (pointer:coarse){#mapaW #tok{width:7%}}
+.ico.apagado{opacity:.6}
 </style>
 </head>
 <body>
@@ -198,6 +199,7 @@ body.jugando .ayuda{display:none}
   <div class="esp"></div>
   <button class="ico jugador" id="jugador" aria-label="Cambiar de jugador" hidden></button>
   <span class="total" id="total">★ 0/60</span>
+  <button class="ico" id="musica" aria-label="Quitar música">🎵</button>
   <button class="ico" id="mudo" aria-label="Silenciar">🔊</button>
 </div></header>
 

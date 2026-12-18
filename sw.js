@@ -2,7 +2,7 @@
    Con internet SIEMPRE trae primero lo más nuevo de la página y del código (así los cambios llegan solos);
    la copia guardada solo se usa sin conexión. Las imágenes sí salen primero de la copia (casi nunca cambian).
    Al publicar cambios, subir la VERSION. */
-const VERSION = 'mundo-paco-v6';
+const VERSION = 'mundo-paco-v7';
 const BASE = [
   './', 'index.html', 'motor.js', 'paco-anim.js', 'manifest.webmanifest',
   'juegos/bosque.js', 'juegos/mar.js', 'juegos/dulces.js', 'juegos/dinos.js', 'juegos/espacio.js',
@@ -14,6 +14,7 @@ self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  if (/\.(m4a|mp3)$/.test(new URL(req.url).pathname)) return; // la música va directo (Safari la pide por pedazos)
   const imagen = /\.(webp|png|jpg|svg)$/.test(new URL(req.url).pathname);
   e.respondWith(caches.open(VERSION).then(async c => {
     const guardado = await c.match(req, { ignoreSearch: true });

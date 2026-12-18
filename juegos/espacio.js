@@ -6,6 +6,10 @@
   const { W, H, c, clamp, rnd, pick, COL, el, rr, bola, aclarar, texto, sombra } = PJ;
   const TAU = Math.PI * 2;
   const ZONA = 'Espacio';
+  /* Sonidos del espacio: sfx con límite (máx. uno cada 80 ms por tipo) para que no sature */
+  const ultSon = {};
+  function suena(n, f) { const a = performance.now(); if (a - (ultSon[n] || 0) < 80) return; ultSon[n] = a; try { f ? f() : PJ.sfx(n) } catch (e) { } }
+  const risita = () => [0, 1, 2].forEach(k => PJ.tono(900 + k * 140, 1200 + k * 160, .07, 'sine', .1, k * .08));
 
   /* ---------- Escenario espacial ---------- */
   const FONDO_EST = Array.from({ length: 90 }, (_, i) => [(i * 137.5) % W, (i * 71.3) % H, 1 + (i % 3) * .7, i * .7]);
@@ -50,7 +54,8 @@
     crear() {
       const T = 45, RX = 180;
       const s = { y: H / 2, ty: H / 2, vy: 0, it: [], t: T, pts: 0, sp: .4, off: 0, golpe: 0, fx: [], parts: [], humo: [], toco: 0 };
-      s.ptr = (x, y) => { s.ty = clamp(y, 70, H - 60); s.toco = 1 };
+      let ultImp = 0;
+      s.ptr = (x, y, down) => { const ny = clamp(y, 70, H - 60); if (down || Math.abs(ny - s.ty) > 60) { const a = performance.now(); if (a - ultImp > 600) { ultImp = a; PJ.ruido(.18, 500, .1, 0, 'bandpass', 1800) } } s.ty = ny; s.toco = 1 };
       s.up = dt => {
         s.t -= dt; s.golpe -= dt;
         const e = T - s.t, v = 200 + e * 2.5; s.off += v * dt;
@@ -67,9 +72,9 @@
           if (i.ok) continue;
           const dx = i.x - (RX + 20), dy = i.y - s.y;
           if (dx * dx / 1.6 + dy * dy < (i.r + 34) ** 2) {
-            if (i.tipo == 'roca') { if (s.golpe <= 0) { i.ok = 1; s.golpe = 1; PJ.son(200, .12); PJ.reac(s, 'auch', .6); PJ.flota(s, RX, s.y - 70, '¡Uy!', COL.naranja); chispas(s, i.x, i.y, ['#b9a89a', '#8a7a6c', '#fff'], 10, 180) } continue }
+            if (i.tipo == 'roca') { if (s.golpe <= 0) { i.ok = 1; s.golpe = 1; suena('golpe'); setTimeout(() => PJ.sfx('uhoh'), 120); PJ.reac(s, 'auch', .6); PJ.flota(s, RX, s.y - 70, '¡Uy!', COL.naranja); chispas(s, i.x, i.y, ['#b9a89a', '#8a7a6c', '#fff'], 10, 180) } continue }
             i.ok = 1; const p = i.tipo == 'plan' ? 3 : 1; s.pts += p;
-            PJ.son(p > 1 ? 990 : 720, .07); PJ.flota(s, i.x, i.y - 24, '+' + p, p > 1 ? COL.naranja : '#7ad36a');
+            if (p > 1) suena('planeta', () => { PJ.sfx('moneda'); PJ.tono(500, 1400, .18, 'sine', .08, .05) }); else suena('destello'); PJ.flota(s, i.x, i.y - 24, '+' + p, p > 1 ? COL.naranja : '#7ad36a');
             chispas(s, i.x, i.y, p > 1 ? [i.col, aclarar(i.col, .4), '#fff'] : ORO, 14, 220);
             if (p > 1) PJ.reac(s, 'celebra', .8);
           }
@@ -157,9 +162,10 @@
           s.e.splice(i, 1); s.toco = 1;
           s.combo = s.reloj - s.ult < 1.2 ? s.combo + 1 : 1; s.ult = s.reloj;
           const m0 = s.mult; s.mult = s.combo >= 8 ? 3 : s.combo >= 4 ? 2 : 1;
-          if (s.mult > m0) { s.aviso = 1.1; s.avisoTxt = `¡Combo ×${s.mult}!`; PJ.reac(s, 'celebra', 1.2); PJ.son(990, .08); setTimeout(() => PJ.son(1320, .1), 90) }
+          if (s.mult > m0) { s.aviso = 1.1; s.avisoTxt = `¡Combo ×${s.mult}!`; PJ.reac(s, 'celebra', 1.2); setTimeout(() => PJ.sfx('fiesta'), 60) }
           const v = (e.oro ? 3 : 1) * s.mult; s.pts += v;
-          PJ.son(700 + Math.min(s.combo, 10) * 60, .06, 'sine');
+          suena('estrella', () => { const b = 1 + Math.min(s.combo, 10) * .08; [1318, 1568, 2093].forEach((f, k) => PJ.tono(f * b, f * b, .09, 'sine', .08, k * .045)) });
+          if (e.oro) PJ.sfx('campana');
           PJ.flota(s, e.x, e.y, '+' + v, e.oro ? COL.naranja : '#7ad36a');
           chispas(s, e.x, e.y, e.oro ? ORO : [e.col, '#fff', '#bfe9ff'], 18, 260);
           if (e.oro) PJ.reac(s, 'celebra', 1);
@@ -226,23 +232,23 @@
       function comer(o) {
         if (o.k == s.quiere) {
           s.pts++; s.feliz = 1.2; s.tam = Math.min(1.5, s.tam + .05); s.hue = (s.hue + 40) % 360;
-          PJ.bien(); PJ.reac(s, 'celebra', 1); PJ.flota(s, MX, MY - 110, '+1', '#7ad36a');
+          PJ.sfx('mordisco'); setTimeout(risita, 260); setTimeout(() => PJ.bien(), 520); PJ.reac(s, 'celebra', 1); PJ.flota(s, MX, MY - 110, '+1', '#7ad36a');
           chispas(s, BOCA.x, BOCA.y, ['#7ad36a', '#fff', '#ffd23c', '#ff8ab3'], 22, 260);
           s.op = []; s.espera = .7;
         } else {
-          s.no = .8; PJ.son(260, .1); o.vuela = 0; o.x = o.hx; o.y = o.hy;
+          s.no = .8; PJ.sfx('uhoh'); PJ.tono(240, 180, .25, 'sawtooth', .05, .3); o.vuela = 0; o.x = o.hx; o.y = o.hy;
         }
       }
       const cerca = (x, y) => s.op.find(o => (x - o.x) ** 2 + (y - o.y) ** 2 < 62 * 62);
       s.ptr = (x, y, down, arr) => {
-        if (down) { const o = cerca(x, y); if (o && !o.vuela) { s.arr = { o, x0: x, y0: y, mov: 0 }; s.toco = 1 } return }
+        if (down) { const o = cerca(x, y); if (o && !o.vuela) { s.arr = { o, x0: x, y0: y, mov: 0 }; s.toco = 1; suena('burbuja') } return }
         if (s.arr && arr) { const a = s.arr; a.o.x = x; a.o.y = y; a.mov = Math.max(a.mov, Math.hypot(x - a.x0, y - a.y0)) }
       };
       s.suelta = (x, y) => {
         const a = s.arr; s.arr = null; if (!a) return;
         if (Math.hypot(a.o.x - BOCA.x, a.o.y - BOCA.y) < 110) return comer(a.o);
-        if (a.mov < 18) { a.o.vuela = 1; return }   // tocó sin arrastrar: la comida vuela sola a la boca
-        a.o.x = a.o.hx; a.o.y = a.o.hy;
+        if (a.mov < 18) { a.o.vuela = 1; suena('zap'); return }   // tocó sin arrastrar: la comida vuela sola a la boca
+        a.o.x = a.o.hx; a.o.y = a.o.hy; suena('boing');
       };
       s.up = dt => {
         s.t -= dt; s.feliz -= dt; s.no -= dt;
@@ -331,11 +337,11 @@
         const p = s.pl.filter(p => !p.puesto).find(p => (x - p.x) ** 2 + (y - p.y) ** 2 < (Math.max(p.r, 40) + 18) ** 2);
         if (!p) return; s.toco = 1;
         if (p.orden == s.sig) {
-          p.puesto = 1; s.sig++; PJ.son(520 + s.sig * 120, .08); chispas(s, p.x, p.y, [p.col, '#fff', '#ffd23c'], 12, 200);
+          p.puesto = 1; s.sig++; suena('campana', () => { const f = 660 * Math.pow(1.25, s.sig - 1); PJ.tono(f, f, .35, 'sine', .14); PJ.tono(f * 2, f * 2, .2, 'sine', .05) }); PJ.ruido(.2, 600, .06, 0, 'bandpass', 2000); chispas(s, p.x, p.y, [p.col, '#fff', '#ffd23c'], 12, 200);
           if (s.sig == s.pl.length) {
-            s.pts++; s.ronda++; s.guia = 0; s.espera = 1.1; PJ.bien(); PJ.reac(s, 'celebra', 1.2); PJ.flota(s, W / 2, 300, '¡Muy bien!', COL.naranja);
+            s.pts++; s.ronda++; s.guia = 0; s.espera = 1.1; setTimeout(() => PJ.sfx('fiesta'), 250); PJ.reac(s, 'celebra', 1.2); PJ.flota(s, W / 2, 300, '¡Muy bien!', COL.naranja);
           }
-        } else { p.no = .6; PJ.son(260, .1); PJ.reac(s, 'auch', .5) }
+        } else { p.no = .6; suena('uhoh'); PJ.reac(s, 'auch', .5) }
       };
       s.up = dt => {
         s.t -= dt;

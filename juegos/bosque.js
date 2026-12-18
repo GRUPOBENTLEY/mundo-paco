@@ -42,6 +42,9 @@
     for (const p of s.parts) { p.t -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 380 * dt; c.globalAlpha = clamp(p.t / p.t0, 0, 1); el(p.x, p.y, p.r, p.r, p.col) }
     c.globalAlpha = 1; s.parts = s.parts.filter(p => p.t > 0);
   }
+  /* sonido con freno: si el mismo sonido pide sonar muy seguido (menos de ms), se salta */
+  const ultSon = {};
+  function sonar(k, f, ms = 80) { const n = performance.now(); if (n - (ultSon[k] || 0) < ms) return; ultSon[k] = n; f() }
   function mariposa(x, y, t, col) {
     const a = Math.abs(Math.sin(t * 14)) * .8 + .2;
     c.fillStyle = col; for (const sx of [-1, 1]) { c.beginPath(); c.ellipse(x + sx * 9 * a, y - 4, 10 * a, 9, 0, 0, TAU); c.fill(); c.beginPath(); c.ellipse(x + sx * 7 * a, y + 7, 7 * a, 6, 0, 0, TAU); c.fill() }
@@ -74,9 +77,11 @@
           i.y += i.v * dt; if (i.k == 'a') i.x += Math.sin(s.e * 3 + i.o) * 60 * dt;
           if (i.y > top && i.y < bot && Math.abs(i.x - s.px) < 56) {
             i.ok = 1;
-            if (i.k == 'a') { s.hurt = .5; PJ.son(220, .1); PJ.flota(s, i.x, i.y - 30, '¡Bzz!', COL.naranja); continue }
+            if (i.k == 'a') { s.hurt = .5; sonar('bzz', () => { PJ.tono(260, 200, .28, 'sawtooth', .06); PJ.tono(300, 240, .2, 'sawtooth', .04, .05) }, 300); PJ.flota(s, i.x, i.y - 30, '¡Bzz!', COL.naranja); continue }
             const p = i.k == 'm' ? 1 : 2; s.pts += p;
-            PJ.flota(s, i.x, i.y - 30, '+' + p, COL.verde); PJ.son(p > 1 ? 880 : 660, .08);
+            PJ.flota(s, i.x, i.y - 30, '+' + p, COL.verde);
+            if (i.k == 'm') sonar('miel', () => PJ.sfx('moneda')); else sonar('fresa', () => { PJ.sfx('mordisco'); PJ.sfx('destello') });
+            if (Math.floor(s.pts / 10) > Math.floor((s.pts - p) / 10)) PJ.sfx('campana');   // cada 10 puntos
             chispas(s, i.x, i.y, i.k == 'm' ? ['#ffcf4a', '#f0a020', '#fff'] : ['#ff8a96', '#c81d32', '#fff'], 10, 180);
           }
         }
@@ -139,13 +144,13 @@
           s.g.splice(i, 1); s.toco = 1;
           s.combo = s.reloj - s.ult < 1.2 ? s.combo + 1 : 1; s.ult = s.reloj;
           const m0 = s.mult; s.mult = s.combo >= 8 ? 3 : s.combo >= 4 ? 2 : 1;
-          if (s.mult > m0) { s.aviso = 1.1; s.avisoTxt = `¡Combo ×${s.mult}!`; PJ.reac(s, 'celebra', 1.2); PJ.son(990, .08); setTimeout(() => PJ.son(1320, .1), 90) }
+          if (s.mult > m0) { s.aviso = 1.1; s.avisoTxt = `¡Combo ×${s.mult}!`; PJ.reac(s, 'celebra', 1.2); PJ.sfx('fiesta') }
           const v = (b.tipo == 'n' ? 1 : 3) * s.mult; s.pts += v;
-          PJ.son(520 + Math.min(s.combo, 10) * 55, .05, 'square');
+          { const k = Math.min(s.combo, 10); sonar('pop', () => { PJ.tono(380 + k * 60, 1100 + k * 90, .07, 'sine', .2); PJ.ruido(.05, 2500, .06) }, 40) }   // pop que sube con el combo
           PJ.flota(s, bx, b.y, '+' + v, b.tipo == 'n' ? COL.verde : COL.naranja);
           chispas(s, bx, b.y, b.tipo == 'estrella' ? ['#ffe27a', '#f5c13a', '#fff6c8'] : [b.col, aclarar(b.col, .4), '#fff'], 18, 260);
-          if (b.tipo == 'regalo') { s.mar.push({ x: bx, y: b.y, vx: rnd(-60, 60), t: 0, col: pick(['#ff8ab3', '#b08cff', '#5cc8ff', '#ffb347']) }); PJ.reac(s, 'celebra', 1) }
-          if (b.tipo == 'estrella') PJ.reac(s, 'celebra', 1);
+          if (b.tipo == 'regalo') { PJ.sfx('destello'); s.mar.push({ x: bx, y: b.y, vx: rnd(-60, 60), t: 0, col: pick(['#ff8ab3', '#b08cff', '#5cc8ff', '#ffb347']) }); PJ.reac(s, 'celebra', 1) }
+          if (b.tipo == 'estrella') { PJ.reac(s, 'celebra', 1); PJ.sfx('campana') }
           return;
         }
       };
@@ -207,11 +212,11 @@
       <div class="memo bk-memo">${cartas.map((k, i) => `<button class="carta" data-k="${k}" aria-label="Carta ${i + 1}"><span class="dorso">${PJ.RET ? `<img src="${PJ.RET}" alt="">` : '?'}</span><span class="cara"><svg viewBox="0 0 64 64">${ANI[k][1]}</svg><b>${ANI[k][0]}</b></span></button>`).join('')}</div>`;
       m.onclick = e => {
         const b = e.target.closest('.carta'); if (!b || s.bloq || s.fin || b.classList.contains('ver')) return;
-        b.classList.add('ver'); b.setAttribute('aria-label', ANI[b.dataset.k][0]); PJ.son(440, .04); s.sel.push(b);
+        b.classList.add('ver'); b.setAttribute('aria-label', ANI[b.dataset.k][0]); PJ.sfx('whoosh'); PJ.tono(520, 780, .08, 'triangle', .1); s.sel.push(b);
         if (s.sel.length < 2) return;
         s.jug++; const [a, z] = s.sel;
-        if (a.dataset.k == z.dataset.k) { a.classList.add('ok'); z.classList.add('ok'); s.sel = []; s.par++; PJ.bien(); if (s.par == 4) setTimeout(() => PJ.terminar(s.jug), 700) }
-        else { s.bloq = 1; setTimeout(() => { for (const x of [a, z]) { x.classList.remove('ver'); x.setAttribute('aria-label', 'Carta') } s.sel = []; s.bloq = 0 }, 1100) }
+        if (a.dataset.k == z.dataset.k) { a.classList.add('ok'); z.classList.add('ok'); s.sel = []; s.par++; PJ.bien(); PJ.sfx('destello'); if (s.par == 4) { setTimeout(() => PJ.sfx('fiesta'), 250); setTimeout(() => PJ.terminar(s.jug), 700) } }
+        else { s.bloq = 1; setTimeout(() => PJ.sfx('uhoh'), 350); setTimeout(() => { PJ.sfx('whoosh'); for (const x of [a, z]) { x.classList.remove('ver'); x.setAttribute('aria-label', 'Carta') } s.sel = []; s.bloq = 0 }, 1100) }
       };
       s.up = () => PJ.hud(`${s.jug} jugadas`, `${s.par}/4 parejas`);
       return s;
@@ -228,13 +233,13 @@
     crear() {
       const G = 440, PX = 160, PH = 115, T = 45;
       const s = { y: G, vy: 0, ob: [], mi: [], v: 300, d: 0, mel: 0, golpe: 0, gap: 600, t: T, fx: [], parts: [], toco: 0 };
-      s.salto = () => { s.toco = 1; if (s.y >= G - .5) { s.vy = -900; PJ.son(520, .06) } };
+      s.salto = () => { s.toco = 1; if (s.y >= G - .5) { s.vy = -900; s.aire = 1; PJ.sfx('salto') } };
       s.ptr = (x, y, down) => { if (down) s.salto() };
       s.up = dt => {
         s.t -= dt; s.golpe -= dt;
         const vel = s.golpe > 0 ? s.v * .45 : s.v;
         s.v = Math.min(520, s.v + 6 * dt); const dx = vel * dt; s.d += dx;
-        s.vy += 2300 * dt; s.y += s.vy * dt; if (s.y > G) { s.y = G; s.vy = 0 }
+        s.vy += 2300 * dt; s.y += s.vy * dt; if (s.y > G) { s.y = G; s.vy = 0; if (s.aire) { s.aire = 0; PJ.sfx('tambor') } }   // aterriza
         s.gap -= dx;
         if (s.gap <= 0) {
           s.ob.push({ x: W + 40, w: rnd(44, 64), h: rnd(34, 58), k: Math.random() < .5 ? 'tronco' : 'hongo' });
@@ -244,11 +249,11 @@
         }
         for (const o of s.ob) o.x -= dx; for (const m of s.mi) m.x -= dx;
         for (const o of s.ob) if (!o.hit && s.golpe <= 0 && PX + 20 > o.x + 10 && PX - 20 < o.x + o.w - 10 && s.y > G - o.h + 10) {
-          o.hit = 1; s.golpe = 1; PJ.son(200, .12); PJ.flota(s, PX, s.y - PH - 10, '¡Uy!', COL.naranja);
+          o.hit = 1; s.golpe = 1; PJ.sfx('golpe'); PJ.sfx('uhoh'); PJ.flota(s, PX, s.y - PH - 10, '¡Uy!', COL.naranja);
         }
         for (const m of s.mi) if (!m.ok && Math.abs(m.x - PX) < 44 && Math.abs(m.y - (s.y - PH * .55)) < 70) {
-          m.ok = 1; s.mel++; PJ.son(880, .07); PJ.flota(s, m.x, m.y - 20, '+1'); chispas(s, m.x, m.y, ['#ffcf4a', '#f0a020', '#fff'], 8, 160);
-          if (s.mel % 5 == 0) PJ.reac(s, 'celebra', .6);
+          m.ok = 1; s.mel++; sonar('miel', () => PJ.sfx('moneda'), 70); PJ.flota(s, m.x, m.y - 20, '+1'); chispas(s, m.x, m.y, ['#ffcf4a', '#f0a020', '#fff'], 8, 160);
+          if (s.mel % 5 == 0) { PJ.reac(s, 'celebra', .6); PJ.sfx('destello') }
         }
         s.ob = s.ob.filter(o => o.x > -90); s.mi = s.mi.filter(m => !m.ok && m.x > -40);
         PJ.hud(`${s.mel} mieles`, `${Math.max(0, Math.ceil(s.t))} s`);

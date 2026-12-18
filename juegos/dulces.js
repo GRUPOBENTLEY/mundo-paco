@@ -6,6 +6,11 @@
   const { W, H, c, clamp, rnd, pick, COL, el, rr, bola, aclarar, texto, sombra } = PJ;
   const TAU = Math.PI * 2;
   const ZONA = 'Tierra de dulces';
+  /* Sonidos: sx() evita que un mismo efecto suene más de una vez cada 80 ms */
+  const ultSx = {};
+  const sx = (n, ms = 80) => { const t = performance.now(); if (t - (ultSx[n] || 0) < ms) return; ultSx[n] = t; PJ.sfx(n) };
+  /* xilófono: cada dulce de "Paco dice" tiene su nota */
+  const xilo = (f, d = .35) => { PJ.tono(f * 2, f * 2, d, 'sine', .2); PJ.tono(f * 8, f * 8, .05, 'sine', .05); PJ.tono(f * 4, f * 4, d * .6, 'triangle', .04) };
 
   /* ---------- Escenario de dulces ---------- */
   function nubeAlgodon(x, y, s) { c.save(); c.translate(x, y); c.scale(s, s); el(0, 0, 44, 20, '#fff0f7'); el(-26, 7, 28, 15, '#ffe3f0'); el(28, 7, 30, 15, '#ffe3f0'); el(0, 12, 56, 8, '#ffd3e7'); c.restore() }
@@ -128,19 +133,21 @@
         s.mov = null; s.cd = .45;
         if (Math.abs(off) > m.w * .55) {           // se cae: no pasa nada, viene otra
           s.trozos.push({ x: m.x, y: yCapa(i), vy: 0, vx: off < 0 ? -90 : 90, rot: 0, vr: off < 0 ? -2 : 2, sab: m.sab, w: m.w });
-          PJ.son(200, .12); PJ.reac(s, 'auch', .8); PJ.flota(s, m.x, yCapa(i) + s.cam - 20, '¡Uy!', COL.naranja); s.combo = 0;
+          sx('whoosh'); setTimeout(() => PJ.sfx('uhoh'), 220); PJ.reac(s, 'auch', .8); PJ.flota(s, m.x, yCapa(i) + s.cam - 20, '¡Uy!', COL.naranja); s.combo = 0;
           return;
         }
         const perfecta = Math.abs(off) < 16;
         const nx = clamp(ar.x + off * .35, CXT - 70, CXT + 70);
         s.pila.push({ x: perfecta ? ar.x : nx, w: m.w, sab: m.sab });
         s.golpe = 1;
+        /* golpe suave de pastel + nota que sube con la altura */
+        PJ.sfx('golpe'); { const f = 330 * Math.pow(2, Math.min(i, 24) / 12); PJ.tono(f, f, .16, 'triangle', .12, .03) }
         if (perfecta) {
-          s.combo++; PJ.bien(); PJ.reac(s, 'celebra', 1);
+          s.combo++; PJ.bien(); setTimeout(() => PJ.sfx(s.combo >= 3 ? 'fiesta' : 'destello'), 120); PJ.reac(s, 'celebra', 1);
           PJ.flota(s, ar.x, yCapa(i) + s.cam - 24, '¡Perfecta!', COL.verde);
           chispas(s, ar.x, yCapa(i) + s.cam + HC / 2, ['#ffd23c', '#ff8ab3', '#fff', '#5cc8ff'], 18, 260);
         } else {
-          s.combo = 0; PJ.son(440 + Math.min(i, 20) * 20, .07);
+          s.combo = 0;
           chispas(s, nx, yCapa(i) + s.cam + HC / 2, [m.sab[0], m.sab[1], '#fff'], 10, 180);
           if (i % 4 == 0) PJ.reac(s, 'arriba', .8);
         }
@@ -234,19 +241,19 @@
         frascos = COLD.slice(0, s.n).map(([nom, hex], i) => ({ x: x0 + i * (w + gap), y: 318, w, h: 150, nom, hex, i }));
       }
       armar();
-      function nuevo() { s.d = { ci: Math.floor(Math.random() * s.n), tipo: pick(TIPOS), x: CX, y: -60, ty: CY, rot: rnd(-.2, .2), sel: 0 } }
+      function nuevo() { sx('burbuja'); s.d = { ci: Math.floor(Math.random() * s.n), tipo: pick(TIPOS), x: CX, y: -60, ty: CY, rot: rnd(-.2, .2), sel: 0 } }
       const enFrasco = (x, y) => frascos.find(f => x > f.x - 20 && x < f.x + f.w + 20 && y > f.y - 60 && y < f.y + f.h + 20);
       function juzgar(f) {
         const d = s.d; if (!d) return;
         if (f.i == d.ci) {
-          s.pts++; s.cuantos[f.i]++; PJ.bien(); PJ.reac(s, 'celebra', .8);
+          s.pts++; s.cuantos[f.i]++; PJ.bien(); setTimeout(() => sx('moneda'), 150); PJ.reac(s, 'celebra', .8);
           PJ.flota(s, f.x + f.w / 2, f.y - 40, '+1', COL.verde);
           s.vuela.push({ d, x0: d.x, y0: d.y, x1: f.x + f.w / 2, y1: f.y + 40, u: 0 });
           chispas(s, f.x + f.w / 2, f.y, [f.hex, '#fff', '#ffd23c'], 16, 240);
           s.d = null; s.cd = .35;
-          if (s.n == 3 && s.pts == 8) { s.n = 4; armar(); PJ.flota(s, 400, 270, '¡Un frasco nuevo!', COL.caramelo); PJ.son(990, .1) }
+          if (s.n == 3 && s.pts == 8) { s.n = 4; armar(); PJ.flota(s, 400, 270, '¡Un frasco nuevo!', COL.caramelo); PJ.sfx('campana'); setTimeout(() => PJ.sfx('fiesta'), 250) }
         } else {
-          s.sac[f.i] = .4; PJ.son(200, .12); PJ.reac(s, 'auch', .6);
+          s.sac[f.i] = .4; sx('boing'); setTimeout(() => PJ.sfx('uhoh'), 180); PJ.reac(s, 'auch', .6);
           d.x = CX; d.y = CY; d.sel = 0;
         }
       }
@@ -268,12 +275,12 @@
         const d = s.d;
         if (down) {
           s.toco = 1;
-          if (d && Math.hypot(x - d.x, y - d.y) < 70) { s.agarra = 1; d.arr = 0; s.x0 = x; s.y0 = y; return }
+          if (d && Math.hypot(x - d.x, y - d.y) < 70) { s.agarra = 1; d.arr = 0; s.x0 = x; s.y0 = y; sx('pop'); return }
           const f = enFrasco(x, y); if (f && d) juzgar(f);
           return;
         }
         if (s.agarra && d && arr) {
-          if (!d.arr && Math.hypot(x - s.x0, y - s.y0) > 10) d.arr = 1;
+          if (!d.arr && Math.hypot(x - s.x0, y - s.y0) > 10) { d.arr = 1; sx('whoosh', 400) }
           if (d.arr) { d.x = x; d.y = y }
         }
       };
@@ -281,7 +288,7 @@
         const d = s.d, era = s.agarra; s.agarra = 0;
         if (!d || !era) return;
         if (d.arr) { d.arr = 0; const f = enFrasco(x, y); if (f) juzgar(f) }
-        else { d.sel = 1; PJ.son(700, .04) }
+        else { d.sel = 1; sx('clic') }
       };
       s.tecla = k => { const n = parseInt(k, 10); if (n >= 1 && n <= s.n) juzgar(frascos[n - 1]) };
       s.dib = t => {
@@ -343,7 +350,7 @@
         if (s.fase === 'listo' && s.ft <= 0) add();
         else if (s.fase === 'muestra' && s.ft <= 0) {
           if (s.on >= 0) { s.on = -1; s.i++; s.ft = .3 }
-          else if (s.i < n) { s.on = s.seq[s.i]; s.lit[s.on] = 1; PJ.son(B[s.on].f, .35); s.ft = .7; PJ.reac(s, s.i % 2 ? 'arriba' : 'saludo', .7) }
+          else if (s.i < n) { s.on = s.seq[s.i]; s.lit[s.on] = 1; xilo(B[s.on].f, .45); s.ft = .7; PJ.reac(s, s.i % 2 ? 'arriba' : 'saludo', .7) }
           else { s.fase = 'turno'; s.i = 0 }
         } else if (s.fase === 'bien' && s.ft <= 0) add();
         else if (s.fase === 'error' && s.ft <= 0) mostrar();
@@ -354,18 +361,18 @@
       };
       const toca = k => {
         if (s.fase !== 'turno' || s.done) return;
-        s.toco = 1; s.lit[k] = 1; s.press[k] = 1; PJ.son(B[k].f, .25);
+        s.toco = 1; s.lit[k] = 1; s.press[k] = 1; xilo(B[k].f, .3);
         const b = B[k];
         if (k === s.seq[s.i]) {
           s.i++; chispas(s, b.x + BW / 2, b.y + BH / 2, [b.col, '#fff', '#ffd23c'], 8, 180);
           if (s.i === s.seq.length) {
-            s.mejor = Math.max(s.mejor, s.seq.length); PJ.reac(s, 'celebra', 1.1); setTimeout(PJ.bien, 200);
+            s.mejor = Math.max(s.mejor, s.seq.length); PJ.reac(s, 'celebra', 1.1); setTimeout(PJ.bien, 250); setTimeout(() => PJ.sfx('destello'), 450);
             PJ.flota(s, 160, 250, '¡Bien!', COL.verde); chispas(s, 160, 300, ['#ffd23c', '#ff8ab3', '#5cc8ff', '#fff'], 20, 280);
             s.fase = 'bien'; s.ft = 1.1;
           }
         } else {
           s.fase = 'error'; s.ft = 1.8; s.malK = s.seq[s.i]; s.lit[s.malK] = 1;
-          PJ.son(200, .15); PJ.reac(s, 'auch', 1); PJ.flota(s, 160, 250, '¡Otra vez!', COL.naranja);
+          PJ.sfx('uhoh'); PJ.reac(s, 'auch', 1); PJ.flota(s, 160, 250, '¡Otra vez!', COL.naranja);
         }
       };
       function tile(k, t) {
@@ -463,16 +470,19 @@
             i.ok = 1; const v = i.k == 'cereza' ? 2 : 1; s.pts += v;
             s.pila.push({ col: i.col, k: i.k, dx: clamp(i.x - topX, -12, 12) });
             s.va += (i.x - topX) * .02;
-            PJ.son(600 + Math.min(n, 8) * 60, .07); PJ.flota(s, topX, topY - 40, '+' + v, COL.verde);
+            /* boing que sube con cada bola; la cereza brilla */
+            { const f = 300 * Math.pow(2, Math.min(n, 10) / 8); PJ.tono(f * .7, f * 1.4, .1, 'triangle', .14); PJ.tono(f * 1.4, f * 1.1, .14, 'sine', .08, .08) }
+            if (i.k == 'cereza') setTimeout(() => sx('destello'), 90);
+            PJ.flota(s, topX, topY - 40, '+' + v, COL.verde);
             chispas(s, topX, topY, [i.k == 'cereza' ? '#ff7a8a' : i.col, '#fff', '#ffd23c'], 12, 200);
             if (s.pila.length >= MAX) {
-              s.comidos++; PJ.reac(s, 'celebra', 1.3); PJ.bien(); PJ.flota(s, s.px, topY - 70, '¡Ñam! ¡Helado gigante!', COL.naranja);
+              s.comidos++; PJ.reac(s, 'celebra', 1.3); PJ.sfx('mordisco'); setTimeout(() => PJ.sfx('fiesta'), 300); PJ.flota(s, s.px, topY - 70, '¡Ñam! ¡Helado gigante!', COL.naranja);
               chispas(s, s.px, cy - 100, ['#ffd23c', '#ff8ab3', '#5cc8ff', '#fff', '#7ad36a'], 30, 340);
               s.vuelan.push({ pila: s.pila, x: s.px, y: cy, u: 0 }); s.pila = []; s.ang = 0; s.va = 0;
             }
           }
         }
-        for (const i of s.it) if (!i.ok && i.y > SUELO - 10) { i.ok = 1; s.splat.push({ x: i.x, col: i.k == 'cereza' ? '#c8102e' : i.col, t: 1.2 }) }
+        for (const i of s.it) if (!i.ok && i.y > SUELO - 10) { i.ok = 1; PJ.ruido(.12, 500, .12, 0, 'lowpass'); s.splat.push({ x: i.x, col: i.k == 'cereza' ? '#c8102e' : i.col, t: 1.2 }) }
         s.it = s.it.filter(i => !i.ok);
         for (const p of s.splat) p.t -= dt; s.splat = s.splat.filter(p => p.t > 0);
         for (const v of s.vuelan) v.u += dt * 1.5; s.vuelan = s.vuelan.filter(v => v.u < 1);

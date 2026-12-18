@@ -141,7 +141,7 @@
       for (let k = 0; k < 6; k++) nuevo(true);
       s.ptr = (x, y, down) => {
         if (!down || s.est != 'listo' || y < SUP + 10) return;
-        s.toco = 1; const p = punta(); s.est = 'baja'; s.ox = p.x; s.oy = p.y; s.hx = x; s.hy = y; s.k = 0; PJ.son(380, .06);
+        s.toco = 1; const p = punta(); s.est = 'baja'; s.ox = p.x; s.oy = p.y; s.hx = x; s.hy = y; s.k = 0; PJ.sfx('whoosh'); PJ.sfx('agua');
       };
       s.up = dt => {
         s.t -= dt; s.reloj += dt; s.bx = 300 + Math.sin(s.reloj * .5) * 12;
@@ -152,18 +152,18 @@
           s.k = Math.min(1, s.k + dt * 2.6);
           const hx = s.ox + (s.hx - s.ox) * s.k, hy = s.oy + (s.hy - s.oy) * s.k;
           for (const i of s.it) if (Math.hypot(i.x - hx, i.y - hy) < 52) { s.presa = i; break }
-          if (s.presa) { s.it.splice(s.it.indexOf(s.presa), 1); s.hx = hx; s.hy = hy; s.est = 'sube'; PJ.son(760, .08) }
-          else if (s.k >= 1) s.est = 'sube';
+          if (s.presa) { s.it.splice(s.it.indexOf(s.presa), 1); s.hx = hx; s.hy = hy; s.est = 'sube'; PJ.sfx('burbuja') }
+          else if (s.k >= 1) { s.est = 'sube'; PJ.tono(500, 300, .15, 'sine', .08) }
         } else if (s.est == 'sube') {
           s.k = Math.max(0, s.k - dt * (s.presa ? 1.8 : 3.2));
           if (s.k <= 0) {
             const p = s.presa; s.presa = null; s.est = 'listo';
             if (p) {
               const P = punta();
-              if (p.tipo == 'medusa') { PJ.reac(s, 'auch', .7); PJ.son(220, .12); PJ.flota(s, P.x, P.y - 20, '¡Cosquillas!', COL.naranja); chispas(s, P.x, P.y, ['#ffb3ff', '#fff'], 10, 160) }
+              if (p.tipo == 'medusa') { PJ.reac(s, 'auch', .7); PJ.sfx('boing'); PJ.sfx('uhoh'); PJ.flota(s, P.x, P.y - 20, '¡Cosquillas!', COL.naranja); chispas(s, P.x, P.y, ['#ffb3ff', '#fff'], 10, 160) }
               else {
                 const v = p.tipo == 'pez' ? 1 : p.tipo == 'dorado' ? 2 : 3; s.pts += v;
-                PJ.bien(); PJ.reac(s, 'celebra', .9); PJ.flota(s, P.x, P.y - 20, '+' + v, v > 1 ? COL.naranja : COL.verde);
+                PJ.sfx('agua'); PJ.bien(); if (v == 2) PJ.sfx('moneda'); if (v == 3) PJ.sfx('destello'); PJ.reac(s, 'celebra', .9); PJ.flota(s, P.x, P.y - 20, '+' + v, v > 1 ? COL.naranja : COL.verde);
                 chispas(s, P.x, P.y, v > 2 ? ['#ffe27a', '#f5c13a', '#fff'] : [p.col || COL.amarillo, '#fff', '#5cc8ff'], 16, 220);
               }
             }
@@ -226,6 +226,7 @@
         }
         s.obj = obj; s.ops = mezclar(ops); s.ok = s.ops.indexOf(obj); s.sel = -1;
         s.oculto = r >= 4; s.fase = s.oculto ? 'mira' : 'elige'; s.ft = s.oculto ? 2.8 : 0;
+        if (r > 0) PJ.sfx('agua');
       }
       ronda();
       const xs = () => s.ops.length == 2 ? [270, 530] : [170, 400, 630];
@@ -233,14 +234,14 @@
       function elegir(i) {
         if (s.fase != 'elige') return;
         s.toco = 1; s.sel = i; const ok = i == s.ok; s.res.push(ok);
-        if (ok) { s.ac++; PJ.bien(); PJ.reac(s, 'celebra', 1.2); PJ.flota(s, xs()[i], CY - 110, '+1', COL.verde); chispas(s, xs()[i], CY, [s.obj.col, '#fff', '#ffe27a'], 20, 260) }
-        else { PJ.son(300, .1); PJ.reac(s, 'auch', .7); PJ.flota(s, xs()[i], CY - 110, '¡Casi!', COL.naranja) }
+        if (ok) { s.ac++; PJ.bien(); PJ.sfx('burbuja'); PJ.reac(s, 'celebra', 1.2); PJ.flota(s, xs()[i], CY - 110, '+1', COL.verde); chispas(s, xs()[i], CY, [s.obj.col, '#fff', '#ffe27a'], 20, 260) }
+        else { PJ.mal(); PJ.reac(s, 'auch', .7); PJ.flota(s, xs()[i], CY - 110, '¡Casi!', COL.naranja) }
         s.fase = 'resp'; s.ft = 1.5;
       }
       s.up = dt => {
         if (s.done) return;
         s.ft -= dt;
-        if (s.fase == 'mira' && s.ft <= 0) { s.fase = 'elige'; PJ.son(300, .12) }
+        if (s.fase == 'mira' && s.ft <= 0) { s.fase = 'elige'; PJ.sfx('pop'); PJ.sfx('burbuja') }
         else if (s.fase == 'resp' && s.ft <= 0) { s.r++; if (s.r >= N) { s.done = 1; PJ.terminar(s.ac); return } ronda() }
         PJ.hud(`${s.ac} aciertos`, `${Math.min(s.r + 1, N)} de ${N}`);
       };
@@ -296,7 +297,7 @@
       function ronda() {
         const r = s.r, lo = [1, 2, 2, 3, 3, 4, 5, 5][r], hi = [3, 3, 4, 5, 6, 6, 7, 8][r];
         const n = Math.floor(rnd(lo, hi + 1)), col = pick(COLS);
-        s.n = n; s.cont = 0; s.sel = -1; s.peces = [];
+        s.n = n; s.cont = 0; s.sel = -1; s.peces = []; if (s.r > 0) PJ.sfx('agua');
         // posiciones en cuadrícula para que no se tapen
         const huecos = mezclar([...Array(12).keys()]).slice(0, n);
         for (const h of huecos) s.peces.push({ x: 110 + (h % 6) * 116 + rnd(-14, 14), y: 120 + Math.floor(h / 6) * 120 + rnd(-10, 10), dir: Math.random() < .5 ? 1 : -1, ph: rnd(0, 6), col: r < 4 ? col : pick(COLS), num: 0 });
@@ -309,10 +310,10 @@
       function elegir(i) {
         if (s.fase != 'cuenta') return;
         s.toco = 1; s.sel = i; const ok = s.ops[i] == s.n; s.res.push(ok);
-        if (ok) { s.ac++; PJ.bien(); PJ.reac(s, 'celebra', 1.2); PJ.flota(s, bx(i), BY - 70, '+1', COL.verde); chispas(s, bx(i), BY, ['#ffe27a', '#fff', COL.verde], 20, 260) }
-        else { PJ.son(300, .1); PJ.reac(s, 'auch', .7) }
+        if (ok) { s.ac++; PJ.bien(); PJ.sfx('destello'); PJ.reac(s, 'celebra', 1.2); PJ.flota(s, bx(i), BY - 70, '+1', COL.verde); chispas(s, bx(i), BY, ['#ffe27a', '#fff', COL.verde], 20, 260) }
+        else { PJ.mal(); PJ.reac(s, 'auch', .7) }
         // al responder se numeran todos los peces para que el niño vea cuántos eran
-        let k = 0; for (const p of s.peces) p.num = ++k;
+        let k = 0; for (const p of s.peces) { p.num = ++k; PJ.tono(440 * Math.pow(2, (k * 2) / 12), 440 * Math.pow(2, (k * 2) / 12), .07, 'sine', .07, .5 + k * .1) }
         s.fase = 'resp'; s.ft = 2;
       }
       s.up = dt => {
@@ -347,7 +348,7 @@
         for (let i = 0; i < s.ops.length; i++) if (Math.hypot(x - bx(i), y - BY) <= BR + 12) { elegir(i); return }
         for (const p of s.peces) {
           const px = p.x + Math.sin(s.reloj * 1.2 + p.ph) * 10, py = p.y + Math.sin(s.reloj * 2 + p.ph) * 5;
-          if (!p.num && Math.hypot(x - px, y - py) < 52) { p.num = ++s.cont; PJ.son(500 + s.cont * 60, .06); chispas(s, px, py, ['#fff', '#ffe27a'], 6, 120); return }
+          if (!p.num && Math.hypot(x - px, y - py) < 52) { p.num = ++s.cont; PJ.sfx('burbuja'); { const f = 392 * Math.pow(2, (s.cont * 2) / 12); PJ.tono(f, f, .12, 'triangle', .12, .04) } chispas(s, px, py, ['#fff', '#ffe27a'], 6, 120); return }
         }
       };
       s.tecla = k => { const i = s.ops.indexOf(+k); if (i >= 0) elegir(i) };
@@ -375,12 +376,13 @@
         for (const k of s.co) {
           if (k.ab > 0 || Math.abs(x - k.x) > 80 || y < k.y - 120 || y > k.y + 24) continue;
           s.toco = 1;
-          if (k.listo <= 0) { k.toc = .3; PJ.son(260, .04); return }   // cofre dormido: solo hace "toc"
+          if (k.listo <= 0) { k.toc = .3; PJ.sfx('golpe'); return }   // cofre dormido: solo hace "toc"
           k.it = premio(k.brillo > 0); k.listo = 0; k.brillo = 0; k.ab = 1.1;
-          if (k.it == 'pulpo') { s.tinta = .9; PJ.reac(s, 'auch', .8); PJ.son(200, .15); PJ.flota(s, k.x, k.y - 120, '¡Splash!', COL.lila); chispas(s, k.x, k.y - 60, ['#382B26', '#5a4a6a', '#1d1d1b'], 18, 260) }
+          PJ.sfx('boing');
+          if (k.it == 'pulpo') { s.tinta = .9; PJ.reac(s, 'auch', .8); PJ.sfx('agua'); PJ.sfx('uhoh'); PJ.flota(s, k.x, k.y - 120, '¡Splash!', COL.lila); chispas(s, k.x, k.y - 60, ['#382B26', '#5a4a6a', '#1d1d1b'], 18, 260) }
           else {
             const v = k.it == 'perla' ? 1 : k.it == 'monedas' ? 2 : 3; s.pts += v;
-            PJ.son(600 + v * 150, .08); if (v == 3) { PJ.bien(); PJ.reac(s, 'celebra', 1) }
+            if (v == 1) PJ.sfx('campana'); else if (v == 2) PJ.sfx('moneda'); if (v == 3) { PJ.sfx('destello'); PJ.bien(); PJ.reac(s, 'celebra', 1) }
             PJ.flota(s, k.x, k.y - 120, '+' + v, v == 3 ? COL.naranja : COL.verde);
             chispas(s, k.x, k.y - 60, v == 1 ? ['#fff', '#e6dff0'] : ['#ffe27a', '#f5c13a', '#fff'], 16, 240);
           }
@@ -392,7 +394,7 @@
         for (const k of s.co) { if (k.ab > 0) k.ab -= dt; if (k.listo > 0) { k.listo -= dt; if (k.listo <= 0) k.brillo = 0 } k.toc = Math.max(0, k.toc - dt) }
         if (s.sp <= 0) {
           const k = pick(s.co.filter(k => k.ab <= 0 && k.listo <= 0));
-          if (k) { k.listo = Math.max(1.6, 2.6 - s.e * .025); k.brillo = Math.random() < .15 ? 1 : 0 }
+          if (k) { k.listo = Math.max(1.6, 2.6 - s.e * .025); k.brillo = Math.random() < .15 ? 1 : 0; if (PJ.tono) { PJ.sfx('burbuja'); if (k.brillo) PJ.sfx('destello') } }
           s.sp = Math.max(.5, rnd(.8, 1.2) - s.e * .012);
         }
         PJ.hud(`${s.pts} puntos`, `${Math.max(0, Math.ceil(s.t))} s`);

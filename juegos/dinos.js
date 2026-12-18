@@ -16,6 +16,12 @@
     s.parts = s.parts || [];
     for (let i = 0; i < n; i++) { const a = rnd(0, TAU), v = rnd(vel * .4, vel); s.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, r: rnd(3, 7), col: pick(cols), t: rnd(.45, .85), t0: .85 }) }
   }
+  /* Sonidos temáticos (no más de uno cada 80 ms del mismo tipo) */
+  const ultS = {};
+  function snd(n, f) { const ah = performance.now(); if (ultS[n] && ah - ultS[n] < 80) return; ultS[n] = ah; try { f ? f() : PJ.sfx(n) } catch (e) { } }
+  const crack = () => snd('crack', () => { PJ.ruido(.06, 2600, .28); PJ.ruido(.05, 1800, .22, .05); PJ.tono(900, 500, .05, 'square', .05, .02) });
+  const rugidito = (d = .12) => snd('rug', () => { PJ.tono(330, 520, .12, 'sawtooth', .06, d); PJ.tono(520, 300, .18, 'triangle', .1, d + .1) });
+
   function partes(s) {
     const dt = s._dt || .016; if (!s.parts) return;
     for (const p of s.parts) { p.t -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 380 * dt; c.globalAlpha = clamp(p.t / p.t0, 0, 1); el(p.x, p.y, p.r, p.r, p.col) }
@@ -177,6 +183,7 @@
           const libres = NIDOS.map((n, i) => i).filter(i => !s.hue.some(h => h.n == i) && !s.bebes.some(b => b.n == i));
           if (libres.length) {
             const n = pick(libres), tipo = pick(TIPOS);
+            snd('sale', () => PJ.tono(240, 420, .08, 'sine', .07));
             s.hue.push({ n, vida: Math.max(1.5, 2.6 - s.e * .025), t: 0, sube: 0, dorado: Math.random() < .12, tipo, col: COLDINO[tipo] });
           }
           s.sp = Math.max(.45, .95 - s.e * .012);
@@ -196,7 +203,7 @@
           s.hue.splice(i, 1); s.toco = 1;
           const v = h.dorado ? 3 : 1; s.pts += v;
           s.bebes.push({ n: h.n, tipo: h.tipo, col: h.col, t: 0, dorado: h.dorado });
-          PJ.son(h.dorado ? 990 : 700, .06); setTimeout(() => PJ.son(h.dorado ? 1320 : 940, .07), 80);
+          crack(); rugidito(); if (h.dorado) { snd('destello'); PJ.bien() }
           PJ.flota(s, nx, ny - 130, '+' + v, h.dorado ? COL.naranja : COL.verde);
           chispas(s, nx, ny - 50, h.dorado ? ['#ffe27a', '#f5c13a', '#fff'] : ['#fffaf0', h.col, '#fff'], 16, 230);
           PJ.reac(s, h.dorado ? 'celebra' : 'arriba', h.dorado ? 1.1 : .5);
@@ -270,7 +277,7 @@
         s.obj.push({ lane: libres[nObs], x: W + 70 + rnd(-20, 40), tipo: Math.random() < .15 ? 'estrella' : pick(['mango', 'banano', 'fresa']), ok: 0 });
         if (nObs == 1 && Math.random() < .45) s.obj.push({ lane: libres[2], x: W + 70 + rnd(60, 120), tipo: pick(['mango', 'banano', 'fresa']), ok: 0 });
       }
-      function irA(l) { l = clamp(l, 0, 2); s.toco = 1; if (l != s.lane) { PJ.son(l < s.lane ? 620 : 470, .04); s.lane = l } }
+      function irA(l) { l = clamp(l, 0, 2); s.toco = 1; if (l != s.lane) { snd('whoosh'); s.lane = l } }
       s.ptr = (x, y, down) => { if (!down) return; let m = 0; for (let i = 1; i < 3; i++) if (Math.abs(y - (LY[i] - 40)) < Math.abs(y - (LY[m] - 40))) m = i; irA(m) };
       s.tecla = k => { if (k == 'ArrowUp' || k == 'w') irA(s.lane - 1); if (k == 'ArrowDown' || k == 's') irA(s.lane + 1) };
       s.up = dt => {
@@ -288,11 +295,11 @@
           if (Math.abs(o.x - PX) > 44 * LS[o.lane]) continue;
           if (o.tipo == 'roca' || o.tipo == 'tronco') {
             if (s.golpe > 0) continue;
-            o.ok = 1; s.golpe = 1; PJ.son(200, .12); PJ.reac(s, 'auch', .7); PJ.flota(s, PX, LY[o.lane] - 140 * LS[o.lane], '¡Uy!', COL.naranja);
+            o.ok = 1; s.golpe = 1; snd('golpe'); setTimeout(() => PJ.mal(), 120); PJ.reac(s, 'auch', .7); PJ.flota(s, PX, LY[o.lane] - 140 * LS[o.lane], '¡Uy!', COL.naranja);
             chispas(s, o.x, LY[o.lane] - 30, ['#c9935f', '#fff', '#9aa3ad'], 10, 180);
           } else {
             o.ok = 1; const v = o.tipo == 'estrella' ? 3 : 1; s.frutas += v; o.x = -999;
-            PJ.son(o.tipo == 'estrella' ? 990 : 760, .06); PJ.flota(s, PX + 30, LY[o.lane] - 130 * LS[o.lane], '+' + v, v > 1 ? COL.naranja : COL.verde);
+            if (v > 1) { snd('destello'); snd('moneda') } else snd('mordisco'); PJ.flota(s, PX + 30, LY[o.lane] - 130 * LS[o.lane], '+' + v, v > 1 ? COL.naranja : COL.verde);
             chispas(s, PX + 20, LY[o.lane] - 60 * LS[o.lane], v > 1 ? ['#ffe27a', '#f5c13a', '#fff'] : ['#ffd84a', '#ff8a96', '#fff'], 10, 180);
             if (s.frutas % 5 == 0 || v > 1) PJ.reac(s, 'celebra', .7);
           }
@@ -366,10 +373,10 @@
           s.toco = 1;
           if (s.ops[i] == s.bueno) {
             const v = s.intento == 0 ? 2 : 1; s.pts += v; s.ok = i; s.espera = 1.3;
-            PJ.bien(); PJ.reac(s, 'celebra', 1.2); PJ.flota(s, CX[i], CY - 10, '+' + v, COL.verde);
+            PJ.bien(); rugidito(.25); PJ.reac(s, 'celebra', 1.2); PJ.flota(s, CX[i], CY - 10, '+' + v, COL.verde);
             chispas(s, 400, 150, CONFETI, 26, 300); chispas(s, CX[i], CY + 80, CONFETI, 14, 220);
           } else {
-            s.intento++; s.mal[i] = .5; PJ.son(240, .1); PJ.reac(s, 'auch', .5);
+            s.intento++; s.mal[i] = .5; snd('boing'); PJ.reac(s, 'auch', .5);
           }
           return;
         }
@@ -445,10 +452,10 @@
           if (pl.roto) continue;
           if (py <= pl.y + 1 && p.y >= pl.y && p.x > pl.x - 16 && p.x < pl.x + pl.w + 16) {
             p.y = pl.y; p.vy = -800; s.anim = 0;
-            PJ.son(380 + metros() * 1.2, .05);
-            if (pl.tipo == 'hoja') { pl.roto = 1; chispas(s, pl.x + pl.w / 2, pl.y - s.cam, ['#7ad36a', '#3f9a52', '#bfe8a0'], 10, 150) }
+            snd('salto', () => PJ.tono(300 + metros() * 1.2, 650 + metros() * 1.5, .12, 'square', .06));
+            if (pl.tipo == 'hoja') { pl.roto = 1; snd('hoja', () => PJ.ruido(.15, 1200, .14, 0, 'bandpass', 500)); chispas(s, pl.x + pl.w / 2, pl.y - s.cam, ['#7ad36a', '#3f9a52', '#bfe8a0'], 10, 150) }
             if (pl.tipo == 'cima' && !s.gano) {
-              s.gano = 1; s.max = CIMA; s.bonus += 50; s.fin = 2.4; PJ.reac(s, 'celebra', 3); PJ.bien();
+              s.gano = 1; s.max = CIMA; s.bonus += 50; s.fin = 2.4; PJ.reac(s, 'celebra', 3); PJ.bien(); snd('fiesta'); rugidito(.5);
               PJ.flota(s, p.x, p.y - s.cam - 120, '+50', COL.naranja);
               chispas(s, p.x, p.y - s.cam - 60, CONFETI, 40, 320);
             }
@@ -459,14 +466,14 @@
         for (const e of s.est) {
           if (e.ok) continue;
           if ((e.x - p.x) ** 2 + (e.y - (p.y - 45)) ** 2 < 46 * 46) {
-            e.ok = 1; s.nEst++; s.bonus += 10; PJ.bien(); PJ.flota(s, e.x, e.y - s.cam, '+10', COL.naranja);
+            e.ok = 1; s.nEst++; s.bonus += 10; snd('moneda'); snd('destello'); PJ.flota(s, e.x, e.y - s.cam, '+10', COL.naranja);
             chispas(s, e.x, e.y - s.cam, ['#ffe27a', '#f5c13a', '#fff'], 14, 200);
           }
         }
         if (!s.gano) s.max = Math.min(s.max, p.y);
         const obj = p.y - 290; if (obj < s.cam) s.cam += (obj - s.cam) * Math.min(1, dt * 7);
         // se cayó: una hoja gigante lo devuelve (sin castigo)
-        if (p.y > s.cam + H + 30 && !s.fin) { p.y = s.cam + H + 30; p.vy = -1250; s.boing = .9; PJ.son(300, .08); setTimeout(() => PJ.son(600, .1), 80); PJ.reac(s, 'salto', .4) }
+        if (p.y > s.cam + H + 30 && !s.fin) { p.y = s.cam + H + 30; p.vy = -1250; s.boing = .9; snd('boing'); PJ.reac(s, 'salto', .4) }
         s.plats = s.plats.filter(pl => pl.y < s.cam + H + 120);
         s.est = s.est.filter(e => !e.ok && e.y < s.cam + H + 80);
         if (s.tt >= T && !s.fin) { s.tarde = 1; s.fin = 1.5; PJ.reac(s, 'celebra', 2) }

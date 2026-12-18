@@ -48,16 +48,66 @@
   }
   for (const ev of ['pointerdown', 'touchend', 'keydown']) addEventListener(ev, despertar, { capture: true, passive: true });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) despertar() });
-  function son(f, d = .08, tipo = 'triangle') {
-    if (mudo) return;
-    try {
-      if (!ac) despertar(); if (!ac) return; if (ac.state !== 'running') ac.resume(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
-      o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(.14, t); g.gain.exponentialRampToValueAtTime(.001, t + d + .1);
-      o.connect(g).connect(ac.destination); o.start(); o.stop(t + d + .12);
-    } catch (e) { }
+  /* Todo el sonido pasa por "maestro": así el botón 🔊 apaga los efectos de una vez */
+  let maestro = null;
+  function salida() { if (!ac) despertar(); if (!ac) return null; if (ac.state !== 'running') ac.resume(); if (!maestro) { maestro = ac.createGain(); maestro.gain.value = .9; maestro.connect(ac.destination) } return maestro }
+  /* tono que va de f0 a f1 Hz */
+  function tono(f0, f1, dur, tipo = 'sine', vol = .16, espera = 0) {
+    const out = salida(); if (!out || mudo) return;
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + espera;
+    o.type = tipo; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + dur + .05);
+    o.connect(g).connect(out); o.start(t); o.stop(t + dur + .08);
   }
-  const bien = () => { son(660, .06); setTimeout(() => son(880, .08), 70) };
-  const mal = () => son(170, .15, 'square');
+  /* ruido filtrado (agua, viento, mordiscos) */
+  let ruidoB = null;
+  function ruido(dur, frec, vol = .2, espera = 0, tipoF = 'bandpass', frec2) {
+    const out = salida(); if (!out || mudo) return;
+    if (!ruidoB) { ruidoB = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = ruidoB.getChannelData(0); for (let k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1 }
+    const s0 = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime + espera;
+    s0.buffer = ruidoB; f.type = tipoF; f.frequency.setValueAtTime(frec, t); if (frec2) f.frequency.exponentialRampToValueAtTime(frec2, t + dur); f.Q.value = 1.2;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    s0.connect(f).connect(g).connect(out); s0.start(t); s0.stop(t + dur + .02);
+  }
+  function son(f, d = .08, tipo = 'triangle') { tono(f, f, d, tipo, .14) }
+  /* Efectos con nombre: PJ.sfx('pop'). Hechos con el sintetizador del navegador (no son archivos) */
+  const SFX = {
+    toque: () => tono(620, 520, .04, 'sine', .07),                      // toque suave en cualquier parte
+    pop: () => { tono(380, 1100, .07, 'sine', .2); ruido(.05, 2500, .05) }, // reventar burbuja/globo
+    burbuja: () => { tono(300, 1300, .12, 'sine', .14); tono(500, 1700, .08, 'sine', .07, .07) },
+    boing: () => { tono(180, 420, .12, 'triangle', .18); tono(420, 200, .22, 'triangle', .12, .12) },
+    salto: () => tono(280, 720, .16, 'square', .08),
+    golpe: () => { tono(160, 55, .16, 'sine', .3); ruido(.08, 300, .12) },
+    agua: () => { ruido(.35, 900, .22, 0, 'bandpass', 300); tono(700, 250, .12, 'sine', .08) },
+    mordisco: () => { ruido(.05, 1800, .25); ruido(.05, 1400, .22, .09); ruido(.05, 1600, .18, .18) },
+    whoosh: () => ruido(.3, 400, .2, 0, 'bandpass', 2500),
+    rugido: () => { tono(110, 70, .5, 'sawtooth', .12); ruido(.45, 250, .14, 0, 'lowpass') },
+    zap: () => tono(1400, 260, .18, 'sawtooth', .07),
+    destello: () => [1318, 1568, 2093, 2637].forEach((f, k) => tono(f, f, .1, 'sine', .08, k * .05)),
+    campana: () => { tono(1046, 1046, .5, 'sine', .14); tono(2093, 2093, .35, 'sine', .05) },
+    moneda: () => { tono(988, 988, .06, 'square', .07); tono(1319, 1319, .2, 'square', .07, .07) },
+    clic: () => tono(1500, 1100, .025, 'square', .05),
+    uhoh: () => { tono(420, 400, .14, 'triangle', .16); tono(330, 300, .24, 'triangle', .16, .17) },
+    error: () => tono(200, 150, .2, 'square', .08),
+    tambor: () => { tono(140, 60, .12, 'sine', .3) },
+    fiesta: () => [523, 659, 784, 1046, 1318].forEach((f, k) => tono(f, f, .14, 'triangle', .12, k * .08)),
+  };
+  function sfx(n) { try { (SFX[n] || SFX.toque)() } catch (e) { } }
+  const bien = () => { tono(660, 660, .07, 'triangle', .14); tono(880, 880, .1, 'triangle', .14, .07); tono(1320, 1320, .14, 'sine', .07, .14) };
+  const mal = () => sfx('uhoh');
+
+  /* ---------- Música de fondo (archivo, suena aunque el iPhone esté en silencio) ---------- */
+  const KM = 'pacoJuegos.musica';
+  let sinMusica = localStorage.getItem(KM) === '0';
+  const musica = new Audio('sonidos/musica.m4a'); musica.loop = true; musica.preload = 'auto'; musica.volume = .35;
+  function tocarMusica() {
+    if (sinMusica || document.hidden) return;
+    musica.volume = document.body.classList.contains('jugando') ? .22 : .35;
+    if (musica.paused) musica.play().catch(() => { });
+  }
+  addEventListener('pointerdown', tocarMusica, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) musica.pause(); else tocarMusica() });
+  function verMusica() { const b = $('musica'); if (b) { b.textContent = sinMusica ? '🎵✕' : '🎵'; b.setAttribute('aria-label', sinMusica ? 'Poner música' : 'Quitar música'); b.classList.toggle('apagado', sinMusica) } }
 
   /* ---------- Dibujo ---------- */
   function el(x, y, rx, ry, f) { c.fillStyle = f; c.beginPath(); c.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), 0, 0, Math.PI * 2); c.fill() }
@@ -281,11 +331,18 @@
   });
   addEventListener('keyup', e => { teclas[e.key] = 0 });
   $('volver').onclick = salir;
-  $('mudo').onclick = () => { mudo = !mudo; $('mudo').textContent = mudo ? '🔇' : '🔊'; $('mudo').setAttribute('aria-label', mudo ? 'Activar sonido' : 'Silenciar') };
+  mudo = localStorage.getItem('pacoJuegos.mudo') === '1';
+  const verMudo = () => { $('mudo').textContent = mudo ? '🔇' : '🔊'; $('mudo').setAttribute('aria-label', mudo ? 'Activar sonidos' : 'Quitar sonidos') };
+  verMudo(); verMusica();
+  $('mudo').onclick = () => { mudo = !mudo; localStorage.setItem('pacoJuegos.mudo', mudo ? '1' : '0'); verMudo(); if (!mudo) sfx('pop') };
+  if ($('musica')) $('musica').onclick = () => { sinMusica = !sinMusica; localStorage.setItem(KM, sinMusica ? '0' : '1'); verMusica(); if (sinMusica) musica.pause(); else tocarMusica() };
+  /* toque suave cuando el niño toca el juego, para que nada se sienta mudo */
+  cv.addEventListener('pointerdown', () => { if (juego && !juego.fin) sfx('toque') }, true);
+  $('capa').addEventListener('pointerdown', e => { if (juego && !juego.fin && e.target.closest('button,.carta,[data-v],[role=button]')) sfx('toque') }, true);
 
   window.PJ = {
     W, H, c, cv, $, clamp, rnd, pick, mezclar, COL, COLORES, PRENDAS, NOMBRE, RET, teclas,
-    paco, reac, pacoReac, son, bien, mal, hud, terminar, modal, intro, empezar, salir, guardar, cargar,
+    paco, reac, pacoReac, son, sfx, tono, ruido, bien, mal, hud, terminar, modal, intro, empezar, salir, guardar, cargar,
     el, rr, bola, aclarar, texto, flota, textos, cielo, suelo, cieloPrado, colinas, arbolC, nubeC, sol, interior, letrero,
     prenda, caja, boton, carrete, miel, fresa, abeja, estrella, barra, sombra, mano,
     capa: () => $('capa'),

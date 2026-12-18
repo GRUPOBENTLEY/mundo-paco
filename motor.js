@@ -216,7 +216,7 @@
     for (const k in teclas) teclas[k] = 0;
     juego = n.crear(); juego.fx = juego.fx || [];
     cancelAnimationFrame(raf); ult = performance.now(); raf = requestAnimationFrame(loop);
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0 }); const d = document.getElementById('desliza'); if (d) d.scrollTop = 0;
   }
   function terminar(v) {
     if (!juego || juego.fin) return; juego.fin = 1; cancelAnimationFrame(raf);

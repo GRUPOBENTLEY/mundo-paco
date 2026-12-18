@@ -102,15 +102,20 @@ body.jugando .chip{white-space:nowrap;font-size:clamp(14px,2.2vw,18px)}
 body.jugando #escena{flex:none;width:min(calc(var(--W) - 16px),calc((var(--H) - var(--hud) - 12px)*1.6));margin:0 auto;border-radius:18px}
 body.jugando #escena.html{flex:1;width:calc(var(--W) - 16px);min-height:0;margin:0 auto 8px;overflow:auto}
 body.jugando .ayuda{display:none}
-@media (orientation:portrait) and (max-width:900px){
-  body.jugando{--W:100vh;--H:100vw}
-  @supports (height:100dvh){body.jugando{--W:100dvh}}
-  body.jugando #juego{transform-origin:top left;transform:rotate(90deg) translateY(-100%);
-    padding:env(safe-area-inset-left) env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)}
-  body.jugando #modal .card{transform:rotate(90deg);max-height:calc(100vw - 24px);overflow:auto}
+/* SIEMPRE EN HORIZONTAL: en celular o tablet vertical TODA la app (tablero, juegos y ventanas) se gira 90°.
+   El iPhone no deja a una página bloquear la orientación, así que se gira por dentro: el niño voltea el celular.
+   #app es lo que se gira; #desliza es lo que se baja con el dedo (el tablero). */
+@media (orientation:portrait) and (pointer:coarse){
+  html,body{overflow:hidden;height:100%}
+  :root{--W:100vh;--H:100vw}
+  @supports (height:100dvh){:root{--W:100dvh}}
+  #app{position:fixed;top:0;left:0;width:var(--W);height:var(--H);transform-origin:top left;transform:rotate(90deg) translateY(-100%);overflow:hidden}
+  #desliza{position:relative;height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  #modal .card{max-height:calc(var(--H) - 24px);overflow:auto}
+  #juego{padding:env(safe-area-inset-left) env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)}
 }
 /* Celular (horizontal, o vertical ya girado): la barra pasa a una columna a la izquierda y el juego usa todo el alto */
-@media (max-height:500px),(orientation:portrait) and (max-width:900px){
+@media (max-height:500px),(orientation:portrait) and (pointer:coarse){
   body.jugando{--lado:104px}
   body.jugando #juego{padding-left:calc(var(--lado) + env(safe-area-inset-left));justify-content:center}
   body.jugando .hud{position:absolute;top:0;bottom:0;left:env(safe-area-inset-left);width:var(--lado);height:auto;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:8px 6px 8px 8px;gap:8px}
@@ -173,6 +178,7 @@ body.jugando .ayuda{display:none}
 </style>
 </head>
 <body>
+<div id="app"><div id="desliza">
 <header><div class="barra">
   <img class="logo" src="img/logo-bentley-kids-blanco.png" alt="Bentley Kids">
   <h1>Mundo Paco</h1>
@@ -208,8 +214,10 @@ body.jugando .ayuda{display:none}
     <p class="ayuda" id="ayuda"></p>
   </section>
 </main>
+</div>
 
 <div id="modal" hidden><div class="card" id="mcard" role="dialog" aria-modal="true"></div></div>
+</div>
 
 <div hidden id="hojas"><img data-retrato src="img/paco-retrato.webp" alt=""><img data-anim="atrapa" data-n="20" data-w="208" data-h="260" data-fps="10.0" data-oso="0.989" src="img/anim/atrapa.webp" alt=""><img data-anim="auch" data-loop="no" data-n="10" data-w="180" data-h="260" data-fps="10.0" data-oso="0.975" src="img/anim/auch.webp" alt=""><img data-anim="camina" data-n="23" data-w="131" data-h="260" data-fps="12.0" data-oso="0.979" src="img/anim/camina.webp" alt=""><img data-anim="celebra" data-n="34" data-w="215" data-h="260" data-fps="10.0" data-oso="0.95" src="img/anim/celebra.webp" alt=""><img data-anim="quieto" data-n="10" data-w="164" data-h="260" data-fps="10.0" data-oso="0.991" src="img/anim/quieto.webp" alt=""><img data-anim="salto" data-n="12" data-w="124" data-h="260" data-fps="12.0" data-oso="0.963" src="img/anim/salto.webp" alt=""><img data-anim="saludo" data-n="36" data-w="194" data-h="260" data-fps="8.0" data-oso="0.958" src="img/anim/saludo.webp" alt=""></div>
 <script src="paco-anim.js"></script>
@@ -428,11 +436,18 @@ function irA(i){
   const paso=i>desde?1:-1,ruta=[];for(let k=desde+paso;k!==i;k+=paso)ruta.push(LISTA[k]);
   tok.camino=[...ruta.slice(-3),n];tok.tx=tok.x;tok.ty=tok.y;
   tok.listo=()=>setTimeout(()=>PJ.intro(n.id),150);
-  const r=$('mapaW').getBoundingClientRect(),yy=r.top+scrollY+r.height*(n.y/VH)-innerHeight/2;
-  window.scrollTo({top:yy,behavior:'smooth'});
+  subirA(n.y/VH);
 }
+/* Bajar el tablero hasta una parte (0 = arriba, 1 = abajo). Si la app está girada se baja #desliza, si no la página */
+const GIRADA=matchMedia('(orientation:portrait) and (pointer:coarse)');
+function subirA(f){
+  const m=$('mapaW');
+  if(GIRADA.matches){const d=$('desliza');let top=0,el=m;while(el&&el!==d){top+=el.offsetTop;el=el.offsetParent}d.scrollTo({top:top+m.offsetHeight*f-d.clientHeight/2,behavior:'smooth'});return}
+  const r=m.getBoundingClientRect();window.scrollTo({top:r.top+scrollY+r.height*f-innerHeight/2,behavior:'smooth'});
+}
+GIRADA.addEventListener('change',()=>{if(!$('mapa').hidden)pintarMapa()});
 PJ.irA=id=>irA(LISTA.findIndex(n=>n.id===id));
-PJ.onSalir=pintarMapa;
+PJ.onSalir=()=>{pintarMapa();const n=LISTA[PJ.prog.pos||0];if(n&&GIRADA.matches)subirA(n.y/VH)};
 $('tablero').addEventListener('click',e=>{const g=e.target.closest('.nodo');if(g)irA(+g.dataset.i)});
 $('tablero').addEventListener('keydown',e=>{const g=e.target.closest('.nodo');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();irA(+g.dataset.i)}});
 
@@ -442,7 +457,7 @@ let rsz=0;addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(()=>{i
 /* ---------- Jugador ---------- */
 function verJugador(){const p=PJ.perfil,b=$('jugador');b.hidden=!p;if(p)b.innerHTML=`<span>${p.ava}</span>${PJ.esc(p.nom)}`}
 $('jugador').onclick=()=>PJ.elegirJugador();
-PJ.onPerfil=()=>{tok.x=0;verJugador();pintarMapa();window.scrollTo({top:0})};
+PJ.onPerfil=()=>{tok.x=0;verJugador();pintarMapa();window.scrollTo({top:0});$('desliza').scrollTop=0};
 
 /* ---------- App instalable ---------- */
 if('serviceWorker' in navigator&&location.protocol==='https:'){

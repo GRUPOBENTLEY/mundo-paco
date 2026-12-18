@@ -197,7 +197,7 @@
   }
   function empezar(id) {
     const n = JUEGOS[id]; actual = id;
-    $('mapa').hidden = true; $('juego').hidden = false; document.body.classList.add('jugando'); $('jtit').textContent = n.nom;
+    $('mapa').hidden = true; $('juego').hidden = false; document.body.classList.add('jugando'); pantallaCompleta(true); $('modal').hidden = true; $('jtit').textContent = n.nom;
     $('escena').classList.toggle('html', !!n.html);
     $('capa').innerHTML = ''; $('capa').onclick = null;
     $('ayuda').textContent = n.ayuda || ''; hud('', '');
@@ -221,7 +221,16 @@
       <div class="acc">${sig && e > 0 ? '<button class="btn" data-a="sig">Siguiente juego</button>' : ''}<button class="${sig && e > 0 ? 'btn2' : 'btn'}" data-a="otra">Otra vez</button><button class="btn2" data-a="mapa">Mundo</button></div>`,
       { otra: () => empezar(actual), mapa: salir, sig: () => { salir(); PJ.irA && PJ.irA(sig) }, cerrar: salir });
   }
-  function salir() { if (juego) juego.fin = 1; cancelAnimationFrame(raf); $('juego').hidden = true; $('mapa').hidden = false; document.body.classList.remove('jugando'); PJ.onSalir && PJ.onSalir() }
+  const appInstalada = () => matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches || navigator.standalone;
+  function pantallaCompleta(si) {
+    if (!matchMedia('(pointer:coarse)').matches || appInstalada()) return;
+    try {
+      const d = document;
+      if (si && !d.fullscreenElement && d.documentElement.requestFullscreen) d.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => { })).catch(() => { });
+      if (!si && d.fullscreenElement && d.exitFullscreen) d.exitFullscreen().catch(() => { });
+    } catch (e) { }
+  }
+  function salir() { if (juego) juego.fin = 1; cancelAnimationFrame(raf); $('juego').hidden = true; $('mapa').hidden = false; document.body.classList.remove('jugando'); pantallaCompleta(false); PJ.onSalir && PJ.onSalir() }
 
   /* ---------- Modal ---------- */
   let accion = {};
@@ -241,7 +250,12 @@
   }
 
   /* ---------- Entrada ---------- */
-  function pos(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height } }
+  /* Si el juego está girado 90° (celular vertical), el lienzo se ve más alto que ancho: se convierte el toque a coordenadas del juego */
+  function pos(e) {
+    const r = cv.getBoundingClientRect();
+    if (r.height > r.width) return { x: (e.clientY - r.top) * W / r.height, y: (r.right - e.clientX) * H / r.width };
+    return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
+  }
   cv.addEventListener('pointerdown', e => { if (juego && !juego.fin && juego.ptr) { cv.setPointerCapture(e.pointerId); const p = pos(e); juego.ptr(p.x, p.y, 1) } });
   cv.addEventListener('pointermove', e => { if (juego && !juego.fin && juego.ptr && (e.pointerType == 'mouse' || e.buttons)) { const p = pos(e); juego.ptr(p.x, p.y, 0, !!e.buttons) } });
   cv.addEventListener('pointerup', e => { if (juego && !juego.fin && juego.suelta) { const p = pos(e); juego.suelta(p.x, p.y) } });

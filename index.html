@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mundo Paco · Bentley Kids</title>
 <meta name="description" content="20 juegos para niños de 3 a 6 años con Paco, el oso de Bentley Kids.">
 <meta property="og:title" content="Mundo Paco · Bentley Kids">
@@ -14,6 +14,11 @@
 <meta name="theme-color" content="#8A5016">
 <link rel="icon" href="img/icono.png">
 <link rel="apple-touch-icon" href="img/icono.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mundo Paco">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="claude:search" content="Mundo Paco: minijuegos para niños de 3 a 6 años con Paco, el oso de peluche de Bentley Kids. Cinco mundos de fantasía: Bosque mágico, Fondo del mar, Tierra de dulces, Dinosaurios y Espacio.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
@@ -79,10 +84,54 @@ canvas{display:block;touch-action:none;user-select:none;-webkit-user-select:none
 .metas{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--suave);margin:8px 0}
 .metas span{background:#f3e7d6;border-radius:10px;padding:2px 10px}
 .acc{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
-/* Celular: mientras juega se esconde el encabezado y, en vertical, se pide girar el celular */
-.girar{display:none;text-align:center;background:#fff3cd;color:#5a4300;border-radius:14px;padding:8px 12px;margin:0 0 10px;font-weight:700}
-@media (max-width:900px) and (orientation:landscape){body.jugando header{display:none}body.jugando main{padding:6px 10px}body.jugando .hud{margin-bottom:4px}body.jugando #escena{width:min(100%,calc((100vh - 70px)*1.6))}body.jugando .ayuda{display:none}body.jugando .marcaJuego{height:38px}}
-@media (orientation:portrait) and (max-width:700px){body.jugando .girar{display:block}}
+/* ---------- Pantalla de juego: ocupa TODA la pantalla en computador y celular ----------
+   --W/--H = ancho/alto disponibles. En celular vertical el juego se gira 90° solo (como las apps de juegos):
+   el niño voltea el celular y juega en horizontal, aunque tenga bloqueada la rotación. */
+:root{--W:100vw;--H:100vh;--hud:58px}
+@supports (height:100dvh){:root{--H:100dvh}}
+body.jugando{overflow:hidden}
+body.jugando header{display:none}
+body.jugando main{padding:0;max-width:none}
+body.jugando #juego{position:fixed;top:0;left:0;width:var(--W);height:var(--H);z-index:6;display:flex;flex-direction:column;background:radial-gradient(circle at 50% 0,#fff6ea,#ead7bb);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body.jugando .hud{flex:none;height:var(--hud);margin:0;padding:6px 10px;flex-wrap:nowrap;gap:8px}
+body.jugando .hud h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(18px,3vw,28px)}
+body.jugando #volver{padding:4px 12px;min-height:40px;white-space:nowrap}
+body.jugando .marcaJuego{height:44px}
+body.jugando .chip{white-space:nowrap;font-size:clamp(14px,2.2vw,18px)}
+body.jugando #escena{flex:none;width:min(calc(var(--W) - 16px),calc((var(--H) - var(--hud) - 12px)*1.6));margin:0 auto;border-radius:18px}
+body.jugando #escena.html{flex:1;width:calc(var(--W) - 16px);min-height:0;margin:0 auto 8px;overflow:auto}
+body.jugando .ayuda{display:none}
+@media (orientation:portrait) and (max-width:900px){
+  body.jugando{--W:100vh;--H:100vw}
+  @supports (height:100dvh){body.jugando{--W:100dvh}}
+  body.jugando #juego{transform-origin:top left;transform:rotate(90deg) translateY(-100%);
+    padding:env(safe-area-inset-left) env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)}
+  body.jugando #modal .card{transform:rotate(90deg);max-height:calc(100vw - 24px);overflow:auto}
+}
+/* Celular (horizontal, o vertical ya girado): la barra pasa a una columna a la izquierda y el juego usa todo el alto */
+@media (max-height:500px),(orientation:portrait) and (max-width:900px){
+  body.jugando{--lado:104px}
+  body.jugando #juego{padding-left:calc(var(--lado) + env(safe-area-inset-left));justify-content:center}
+  body.jugando .hud{position:absolute;top:0;bottom:0;left:env(safe-area-inset-left);width:var(--lado);height:auto;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:8px 6px 8px 8px;gap:8px}
+  body.jugando .hud h2{display:none}
+  body.jugando #volver{padding:4px 6px;font-size:15px}
+  body.jugando .marcaJuego{height:auto;width:100%;max-width:86px;align-self:center}
+  body.jugando .chip{text-align:center;font-size:14px;padding:4px 6px;white-space:normal;line-height:1.15}
+  body.jugando #escena{width:min(calc(var(--W) - var(--lado) - 14px),calc((var(--H) - 10px)*1.6))}
+  body.jugando #escena.html{flex:1;width:calc(var(--W) - var(--lado) - 14px);margin:5px auto}
+  body.jugando .card{padding:10px 14px;max-width:min(600px,calc(var(--W) - 30px));border-top-width:6px}
+  body.jugando .card img{width:72px;margin-top:-20px}
+  body.jugando .card img.mlogo{display:none}
+  body.jugando .card h3{font-size:24px;margin:0 0 2px}
+  body.jugando .card p{margin:2px 0}
+  body.jugando .card .metas{display:none}
+  body.jugando .est{font-size:34px}
+  body.jugando .acc{flex-wrap:nowrap;gap:8px;margin-top:8px}
+  body.jugando .acc button{padding:4px 12px;white-space:nowrap}
+}
+/* Botón para instalar la app */
+.instalar{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 12px;background:linear-gradient(#ffd866,#f5b512);color:#3a2408;box-shadow:0 4px 0 #b9850b;font-size:18px}
 @media (max-width:600px){#tok{width:11%}.barra{flex-wrap:nowrap;gap:8px;padding:6px 10px}.barra img{width:40px;height:40px}.total{font-size:16px;padding:2px 10px}.ico{padding:4px 10px}}
 /* Logo Bentley Kids */
 .barra img.logo{width:auto;height:58px;filter:drop-shadow(0 2px 3px #0006)}
@@ -121,6 +170,7 @@ canvas{display:block;touch-action:none;user-select:none;-webkit-user-select:none
 <main>
   <section id="mapa">
     <p class="aviso" id="sinAnim" hidden>No se pudieron cargar las animaciones de Paco. Recarga la página.</p>
+    <button class="instalar" id="instalar" hidden>📲 Instalar Mundo Paco en el celular</button>
     <p class="nota">Toca un juego y Paco camina hasta él. Explora el Bosque mágico, el Fondo del mar, la Tierra de dulces, los Dinosaurios y el Espacio.</p>
     <div id="mapaW">
       <svg id="tablero" viewBox="0 0 1000 1950" role="img" aria-label="Mundo Paco: cinco mundos con minijuegos"></svg>
@@ -136,7 +186,6 @@ canvas{display:block;touch-action:none;user-select:none;-webkit-user-select:none
       <span class="chip" id="h1"></span>
       <span class="chip" id="h2"></span>
     </div>
-    <p class="girar">📱↻ Gira el celular para jugar más grande</p>
     <div id="escena">
       <canvas id="lienzo" width="800" height="500"></canvas>
       <div id="capa"></div>
@@ -352,6 +401,19 @@ let rsz=0;addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(()=>{i
 function verJugador(){const p=PJ.perfil,b=$('jugador');b.hidden=!p;if(p)b.innerHTML=`<span>${p.ava}</span>${PJ.esc(p.nom)}`}
 $('jugador').onclick=()=>PJ.elegirJugador();
 PJ.onPerfil=()=>{tok.x=0;verJugador();pintarMapa();window.scrollTo({top:0})};
+
+/* ---------- App instalable ---------- */
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+const enApp=()=>matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone;
+const esIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let pedirInstalar=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedirInstalar=e;$('instalar').hidden=false});
+addEventListener('appinstalled',()=>{$('instalar').hidden=true});
+if(!enApp()&&esIOS)$('instalar').hidden=false;
+$('instalar').onclick=async()=>{
+  if(pedirInstalar){pedirInstalar.prompt();await pedirInstalar.userChoice.catch(()=>{});pedirInstalar=null;$('instalar').hidden=true;return}
+  PJ.modal(`<h3>Instalar Mundo Paco</h3><p style="text-align:left">1. Toca el botón <b>Compartir</b> de Safari (el cuadrito con la flecha hacia arriba).<br>2. Escoge <b>Agregar a inicio</b>.<br>3. Toca <b>Agregar</b>. ¡Listo! Paco queda como una app en tu celular, a pantalla completa.</p><div class="acc"><button class="btn" data-a="cerrar">Entendido</button></div>`);
+};
 
 /* ---------- Arranque ---------- */
 function start(d){PJ.cargar(d);verJugador();pintarMapa();if(!PJ.perfil)PJ.elegirJugador()}

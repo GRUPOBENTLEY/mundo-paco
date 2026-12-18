@@ -1,0 +1,24 @@
+# Solo se publica lo que el juego necesita. Todo lo demás queda local.
+/*
+!/.gitignore
+!/.nojekyll
+!/README.md
+!/index.html
+!/motor.js
+!/paco-anim.js
+!/juegos/
+/juegos/*
+!/juegos/bosque.js
+!/juegos/mar.js
+!/juegos/dulces.js
+!/juegos/dinos.js
+!/juegos/espacio.js
+!/img/
+/img/*
+!/img/anim/
+/img/anim/*.json
+!/img/compartir.jpg
+!/img/icono.png
+!/img/logo-bentley-kids.png
+!/img/logo-bentley-kids-blanco.png
+!/img/paco-retrato.webp

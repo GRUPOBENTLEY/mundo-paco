@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mundo Paco · Bentley Kids</title>
+<meta name="description" content="20 juegos para niños de 3 a 6 años con Paco, el oso de Bentley Kids.">
+<meta property="og:title" content="Mundo Paco · Bentley Kids">
+<meta property="og:description" content="20 juegos para niños de 3 a 6 años con Paco, el oso de Bentley Kids. ¡Juega gratis desde el celular!">
+<meta property="og:image" content="https://grupobentley.github.io/mundo-paco/img/compartir.jpg">
+<meta property="og:url" content="https://grupobentley.github.io/mundo-paco/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#8A5016">
+<link rel="icon" href="img/icono.png">
+<link rel="apple-touch-icon" href="img/icono.png">
+<meta name="claude:search" content="Mundo Paco: minijuegos para niños de 3 a 6 años con Paco, el oso de peluche de Bentley Kids. Cinco mundos de fantasía: Bosque mágico, Fondo del mar, Tierra de dulces, Dinosaurios y Espacio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f3e7d6;--ink:#382B26;--card:#fffaf3;--suave:#7a6352;--oro:#ffc93c;--cara:#8A5016;--cafe:#382B26;--beige:#DBAD81;--verde:#3f9a52}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Baloo 2",system-ui,sans-serif;overflow-x:clip}
+header{background:linear-gradient(180deg,#8A5016,#6e3f10);color:#fff;position:sticky;top:0;z-index:5;box-shadow:0 3px 12px #0004}
+.barra{max-width:1100px;margin:auto;padding:8px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.barra img{width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 3px 4px #0005)}
+.marca{font-size:14px;color:var(--beige);display:block;line-height:1;letter-spacing:.04em}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.05;margin:0;font-weight:800}
+.esp{flex:1}
+.total{background:#fff2;border-radius:999px;padding:4px 14px;font-weight:700;font-size:18px}
+.total b{color:var(--oro)}
+main{max-width:1100px;margin:auto;padding:14px 16px 28px}
+button{font:inherit;min-height:44px;border-radius:14px;border:0;padding:6px 18px;cursor:pointer;font-weight:700}
+button:focus-visible,.nodo:focus-visible{outline:4px solid var(--oro);outline-offset:3px}
+.btn{background:linear-gradient(#ffd866,#f5b512);color:#3a2408;box-shadow:0 4px 0 #b9850b,0 6px 12px #0003}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b9850b}
+.btn2{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.ico{background:#fff2;color:#fff}
+#mapaW{position:relative;border-radius:24px;overflow:hidden;box-shadow:0 10px 30px #382b2633}
+#tablero{width:100%;height:auto;display:block}
+#tok{position:absolute;width:7%;aspect-ratio:5/6;transform:translate(-50%,-97%);pointer-events:none}
+.nodo{cursor:pointer;outline:none}
+.nodo .b{transform-box:fill-box;transform-origin:center;transition:transform .15s}
+.nodo:hover .b{transform:translateY(-3px)}
+.nota{color:var(--suave);font-size:15px;margin:0 4px 10px}
+.hud{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.hud h2{margin:0;font-size:clamp(22px,3.5vw,32px);line-height:1.1;flex:1}
+.chip{background:var(--card);border-radius:999px;padding:4px 14px;font-weight:700;font-size:18px;box-shadow:0 2px 6px #0002}
+.chip:empty{display:none}
+#escena{position:relative;border-radius:24px;overflow:hidden;width:min(100%,calc(72vh*1.6));aspect-ratio:8/5;margin:auto;background:#8fd3ff;box-shadow:0 10px 30px #382b2633}
+canvas{display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+#lienzo{width:100%;height:100%}
+#capa{display:none}
+#escena.html{aspect-ratio:auto;width:100%;min-height:420px;background:radial-gradient(circle at 50% 0,#fff3dd,#e7c79c)}
+.html #lienzo{display:none}
+.html #capa{display:block;padding:16px}
+.memo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:640px;margin:auto}
+.carta{aspect-ratio:1;padding:0;background:linear-gradient(160deg,#a8692a,#6e3f10);color:#fff;border-radius:18px;box-shadow:0 6px 0 #4a2a0c,0 10px 16px #0004;transition:transform .15s}
+.carta:active{transform:translateY(4px)}
+.carta .cara{display:none}
+.carta .dorso{display:grid;place-items:center;height:100%}
+.carta .dorso img{width:70%;height:auto;filter:drop-shadow(0 4px 4px #0006)}
+.carta.ver{background:linear-gradient(#fff,#f6ecdf);color:#382B26;box-shadow:0 6px 0 #d9c3a6,0 10px 16px #0003}
+.carta.ver .cara{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:2px}
+.carta.ver .dorso{display:none}
+.carta.ok{box-shadow:0 0 0 4px var(--verde),0 6px 0 #1f6230}
+.cara svg{width:58%;height:auto;filter:drop-shadow(0 3px 2px #0003)}
+.cara b{font-size:clamp(13px,2.2vw,16px);line-height:1}
+.ayuda{text-align:center;color:var(--suave);font-size:15px;margin:10px 0 0}
+#modal{position:fixed;inset:0;background:#1d1d1bcc;display:grid;place-items:center;padding:16px;z-index:9}
+#modal[hidden]{display:none}
+.card{background:var(--card);border-radius:28px;padding:22px 20px;max-width:440px;width:100%;text-align:center;box-shadow:0 20px 50px #0005;border-top:8px solid var(--cara)}
+.card h3{font-size:clamp(28px,5vw,36px);line-height:1.05;margin:2px 0 8px}
+.card p{margin:6px 0}
+.card .zona{margin:0;color:var(--cara);font-weight:800;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+.card img{width:130px;height:auto;filter:drop-shadow(0 8px 8px #0004);margin-top:-64px}
+.est{font-size:46px;letter-spacing:6px;color:var(--oro);line-height:1.1;text-shadow:0 3px 0 #b9850b}
+.est i{font-style:normal;color:#e6d9c8;text-shadow:none}
+.metas{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--suave);margin:8px 0}
+.metas span{background:#f3e7d6;border-radius:10px;padding:2px 10px}
+.acc{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+/* Celular: mientras juega se esconde el encabezado y, en vertical, se pide girar el celular */
+.girar{display:none;text-align:center;background:#fff3cd;color:#5a4300;border-radius:14px;padding:8px 12px;margin:0 0 10px;font-weight:700}
+@media (max-width:900px) and (orientation:landscape){body.jugando header{display:none}body.jugando main{padding:6px 10px}body.jugando .hud{margin-bottom:4px}body.jugando #escena{width:min(100%,calc((100vh - 70px)*1.6))}body.jugando .ayuda{display:none}body.jugando .marcaJuego{height:38px}}
+@media (orientation:portrait) and (max-width:700px){body.jugando .girar{display:block}}
+@media (max-width:600px){#tok{width:11%}.barra{flex-wrap:nowrap;gap:8px;padding:6px 10px}.barra img{width:40px;height:40px}.total{font-size:16px;padding:2px 10px}.ico{padding:4px 10px}}
+/* Logo Bentley Kids */
+.barra img.logo{width:auto;height:58px;filter:drop-shadow(0 2px 3px #0006)}
+.marcaJuego{height:52px;width:auto;padding:3px 6px;background:#fff;border-radius:12px;box-shadow:0 2px 6px #0002}
+.card img.mlogo{display:block;width:96px;height:auto;margin:14px auto 0;filter:none;opacity:.9}
+.card img.mlogo-top{display:block;width:120px;height:auto;margin:0 auto 4px;filter:none}
+.card img.mlogo-top + img{margin-top:0;width:110px}
+/* Jugadores */
+.jugador{display:flex;align-items:center;gap:6px;max-width:44vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jugadores{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin:12px 0 4px}
+.jug{display:flex;flex-direction:column;align-items:center;gap:2px;background:#f3e7d6;color:var(--ink);padding:12px 6px;min-height:96px;font-size:18px;box-shadow:0 4px 0 #d9c3a6;overflow:hidden;text-overflow:ellipsis}
+.jug span{font-size:40px;line-height:1.1}
+.jug.nuevo{background:#fff;box-shadow:inset 0 0 0 3px #DBAD81}
+.pnom{font:inherit;font-size:26px;font-weight:800;text-align:center;width:100%;max-width:300px;padding:10px 14px;border-radius:16px;border:3px solid #DBAD81;margin:6px 0;color:var(--ink)}
+.pnom:focus{outline:none;border-color:var(--cara)}
+.peq{font-size:15px;color:var(--suave);margin:8px 0 4px!important}
+.avas{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.avas input{position:absolute;opacity:0}
+.avas span{display:grid;place-items:center;width:52px;height:52px;font-size:32px;border-radius:14px;background:#f3e7d6;cursor:pointer}
+.avas input:checked + span{background:#ffd866;box-shadow:0 0 0 3px #b9850b}
+.avas input:focus-visible + span{outline:3px solid var(--oro)}
+@media (max-width:600px){.barra img.logo{height:44px}h1{font-size:24px}}
+.aviso{background:#fff3cd;color:#5a4300;border-radius:12px;padding:10px 14px;margin:0 0 12px}
+</style>
+</head>
+<body>
+<header><div class="barra">
+  <img class="logo" src="img/logo-bentley-kids-blanco.png" alt="Bentley Kids">
+  <h1>Mundo Paco</h1>
+  <div class="esp"></div>
+  <button class="ico jugador" id="jugador" aria-label="Cambiar de jugador" hidden></button>
+  <span class="total" id="total">★ 0/60</span>
+  <button class="ico" id="mudo" aria-label="Silenciar">🔊</button>
+</div></header>
+
+<main>
+  <section id="mapa">
+    <p class="aviso" id="sinAnim" hidden>No se pudieron cargar las animaciones de Paco. Recarga la página.</p>
+    <p class="nota">Toca un juego y Paco camina hasta él. Explora el Bosque mágico, el Fondo del mar, la Tierra de dulces, los Dinosaurios y el Espacio.</p>
+    <div id="mapaW">
+      <svg id="tablero" viewBox="0 0 1000 1950" role="img" aria-label="Mundo Paco: cinco mundos con minijuegos"></svg>
+      <canvas id="tok" width="300" height="360"></canvas>
+    </div>
+  </section>
+
+  <section id="juego" hidden>
+    <div class="hud">
+      <button class="btn2" id="volver">← Mundo</button>
+      <img class="marcaJuego" src="img/logo-bentley-kids.png" alt="Bentley Kids">
+      <h2 id="jtit">Juego</h2>
+      <span class="chip" id="h1"></span>
+      <span class="chip" id="h2"></span>
+    </div>
+    <p class="girar">📱↻ Gira el celular para jugar más grande</p>
+    <div id="escena">
+      <canvas id="lienzo" width="800" height="500"></canvas>
+      <div id="capa"></div>
+    </div>
+    <p class="ayuda" id="ayuda"></p>
+  </section>
+</main>
+
+<div id="modal" hidden><div class="card" id="mcard" role="dialog" aria-modal="true"></div></div>
+
+<div hidden id="hojas"><img data-retrato src="img/paco-retrato.webp" alt=""><img data-anim="atrapa" data-n="20" data-w="208" data-h="260" data-fps="10.0" data-oso="0.989" src="img/anim/atrapa.webp" alt=""><img data-anim="auch" data-loop="no" data-n="10" data-w="180" data-h="260" data-fps="10.0" data-oso="0.975" src="img/anim/auch.webp" alt=""><img data-anim="camina" data-n="23" data-w="131" data-h="260" data-fps="12.0" data-oso="0.979" src="img/anim/camina.webp" alt=""><img data-anim="celebra" data-n="34" data-w="215" data-h="260" data-fps="10.0" data-oso="0.95" src="img/anim/celebra.webp" alt=""><img data-anim="quieto" data-n="10" data-w="164" data-h="260" data-fps="10.0" data-oso="0.991" src="img/anim/quieto.webp" alt=""><img data-anim="salto" data-n="12" data-w="124" data-h="260" data-fps="12.0" data-oso="0.963" src="img/anim/salto.webp" alt=""><img data-anim="saludo" data-n="36" data-w="194" data-h="260" data-fps="8.0" data-oso="0.958" src="img/anim/saludo.webp" alt=""></div>
+<script src="paco-anim.js"></script>
+<script src="motor.js"></script>
+<script src="juegos/bosque.js"></script>
+<script src="juegos/mar.js"></script>
+<script src="juegos/dulces.js"></script>
+<script src="juegos/dinos.js"></script>
+<script src="juegos/espacio.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+if(!PJ.RET)$('sinAnim').hidden=false;
+
+
+/* ---------- El mundo: 5 mundos de fantasía, 4 juegos cada uno ---------- */
+const VH=1950;
+const ZONAS=[
+  {nom:'Bosque mágico',y0:0,y1:400,juegos:['miel','globos','memo','corre']},
+  {nom:'Fondo del mar',y0:400,y1:770,juegos:['pesca','igual','cuenta','cofres']},
+  {nom:'Tierra de dulces',y0:770,y1:1140,juegos:['torre','clasifica','simon','helado']},
+  {nom:'Dinosaurios',y0:1140,y1:1560,juegos:['huevos','carril','sombras','volcan']},
+  {nom:'Espacio',y0:1560,y1:1950,juegos:['cohete','estrellas','marciano','planetas']}
+];
+/* Nombres de los juegos que todavía no están listos (se ven como "Muy pronto") */
+const PRONTO={pesca:'Pesca submarina',igual:'¿Cuál es igual?',cuenta:'Cuenta los peces',cofres:'Cofres del tesoro',torre:'Torre de pasteles',clasifica:'Dulces por colores',simon:'Paco dice',helado:'Helado altísimo',huevos:'Huevos de dino',carril:'Huye en el carrito',sombras:'¿De quién es la sombra?',volcan:'Sube el volcán',cohete:'Cohete de Paco',estrellas:'Estrellas fugaces',marciano:'Alimenta al marciano',planetas:'Planetas en orden'};
+/* Juegos ya adaptados a los mundos de fantasía. Los demás siguen con el tema viejo y no se muestran. */
+const LISTOS=new Set(ZONAS.flatMap(z=>z.juegos));
+/* Camino en zigzag: posiciones de las casillas */
+const POS=[[170,250],[420,320],[660,250],[850,340],
+           [640,480],[380,540],[150,620],[400,700],
+           [660,840],[860,930],[620,1010],[340,1070],
+           [140,1210],[380,1300],[640,1350],[850,1450],
+           [640,1620],[380,1680],[150,1770],[470,1840]];
+const LISTA=ZONAS.flatMap(z=>z.juegos.map(id=>({id,zona:z.nom})));
+LISTA.forEach((n,i)=>{n.x=POS[i][0];n.y=POS[i][1]});
+PJ.setMundo(LISTA.map(n=>n.id).filter(id=>LISTOS.has(id)));
+/* Todos los juegos abiertos: a los 3-6 años es mejor que el niño escoja. Poner false para desbloquear juego a juego con estrellas. */
+const TODO_ABIERTO=true;
+const abierto=i=>TODO_ABIERTO||i===0||(PJ.prog.st[LISTA[i-1].id]||0)>0;
+const existe=id=>LISTOS.has(id)&&!!PJ.JUEGOS[id];
+
+function arbol(x,y,s,c1='#7fd06a',c2='#2f7d34'){return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cy="18" rx="30" ry="7" fill="#2a1a10" opacity=".18"/><rect x="-6" y="-8" width="12" height="28" rx="4" fill="#7a4a26"/><circle cx="0" cy="-30" r="30" fill="url(#gHoja)"/><circle cx="-16" cy="-16" r="18" fill="url(#gHoja)"/><circle cx="16" cy="-18" r="17" fill="url(#gHoja)"/></g>`}
+/* ---------- Dibujo del mundo de fantasía (SVG) ---------- */
+function hongoS(x,y,s,col='#e8453c'){return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cy="4" rx="26" ry="6" fill="#2a1a10" opacity=".15"/><rect x="-9" y="-30" width="18" height="34" rx="8" fill="#fff4df"/><path d="M-30 -30A30 22 0 0 1 30 -30Z" fill="${col}"/><circle cx="-14" cy="-40" r="5" fill="#fff"/><circle cx="5" cy="-46" r="6" fill="#fff"/><circle cx="17" cy="-36" r="4.5" fill="#fff"/></g>`}
+function florS(x,y,col){return `<g transform="translate(${x} ${y})"><path d="M0 0V-14" stroke="#3f8f33" stroke-width="2"/>${[0,1,2,3,4].map(i=>`<circle cx="${(Math.cos(i*1.2566)*5).toFixed(1)}" cy="${(-14+Math.sin(i*1.2566)*5).toFixed(1)}" r="4" fill="${col}"/>`).join('')}<circle cy="-14" r="3" fill="#ffd23c"/></g>`}
+function pezS(x,y,s,col,dir=1){return `<g transform="translate(${x} ${y}) scale(${s*dir} ${s})"><path d="M-22 0Q0 -18 20 0Q0 18 -22 0Z" fill="${col}"/><path d="M-20 0L-34 -11V11Z" fill="${col}"/><circle cx="10" cy="-3" r="3" fill="#fff"/><circle cx="11" cy="-3" r="1.6" fill="#222"/></g>`}
+function algaS(x,y,h,col='#3fae6a'){return `<path d="M${x} ${y}q-12 ${-h/4} 0 ${-h/2}t0 ${-h/2}" stroke="${col}" stroke-width="9" fill="none" stroke-linecap="round"/>`}
+function paletaS(x,y,s,col){return `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-3" y="0" width="6" height="70" rx="3" fill="#fff"/><circle cy="-6" r="28" fill="${col}"/><path d="M0 -6m-20 0a20 20 0 1 1 20 20a14 14 0 1 1 -14 -14a8 8 0 1 1 8 8" stroke="#fff" stroke-width="5" fill="none" opacity=".85"/></g>`}
+function bastonS(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 60V-10a14 14 0 0 1 28 0" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M0 60V-10a14 14 0 0 1 28 0" stroke="#e8453c" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="9 9"/></g>`}
+function pastelS(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-34 0L-28 -40H28L34 0Z" fill="#c98a5a"/><path d="M-30 -40Q-30 -70 0 -72Q30 -70 30 -40Z" fill="#ffb3d1"/><circle cy="-76" r="8" fill="#e8453c"/>${[-20,-6,8,20].map(a=>`<rect x="${a}" y="-58" width="3" height="7" rx="1.5" fill="${['#5cc8ff','#ffd23c','#7ad36a','#fff'][(a+20)%4]}" transform="rotate(${a} ${a} -55)"/>`).join('')}</g>`}
+function dinoS(x,y,s,col='#6cbf5a',dir=1){return `<g transform="translate(${x} ${y}) scale(${s*dir} ${s})"><path d="M-60 0Q-70 -30 -40 -36Q-10 -40 10 -30Q24 -60 30 -100Q34 -116 48 -112Q60 -108 54 -96Q44 -70 40 -30Q50 -10 40 0Z" fill="${col}"/><circle cx="48" cy="-104" r="3" fill="#222"/><rect x="-36" y="-6" width="12" height="20" rx="5" fill="${col}"/><rect x="10" y="-6" width="12" height="20" rx="5" fill="${col}"/>${[-40,-24,-8].map(a=>`<circle cx="${a}" cy="-26" r="5" fill="#fff" opacity=".35"/>`).join('')}</g>`}
+function palmaS(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0Q6 -50 -4 -100" stroke="#8a5a34" stroke-width="10" fill="none"/>${[[-50,-20],[-40,10],[40,10],[50,-20],[0,-40]].map(([a,b])=>`<path d="M-4 -100Q${a/2} ${-110+b/2} ${a} ${-90+b}" stroke="#3f9a52" stroke-width="11" fill="none" stroke-linecap="round"/>`).join('')}</g>`}
+function huevoS(x,y,s,col){return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cy="4" rx="18" ry="5" fill="#2a1a10" opacity=".15"/><path d="M0 -40Q20 -40 20 -12Q20 4 0 4Q-20 4 -20 -12Q-20 -40 0 -40Z" fill="#fff6e6"/><circle cx="-6" cy="-24" r="4" fill="${col}"/><circle cx="7" cy="-12" r="5" fill="${col}"/><circle cx="8" cy="-30" r="3" fill="${col}"/></g>`}
+function planetaS(x,y,r,col,anillo){return `<g transform="translate(${x} ${y})">${anillo?`<ellipse rx="${r*1.8}" ry="${r*.45}" fill="none" stroke="${anillo}" stroke-width="5" opacity=".9"/>`:''}<circle r="${r}" fill="${col}"/><circle cx="${-r*.3}" cy="${-r*.3}" r="${r*.35}" fill="#fff" opacity=".25"/>${anillo?`<path d="M${-r*1.8} 0A${r*1.8} ${r*.45} 0 0 0 ${r*1.8} 0" fill="none" stroke="${anillo}" stroke-width="5"/>`:''}</g>`}
+function coheteS(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s}) rotate(30)"><path d="M0 -50Q18 -30 18 10H-18Q-18 -30 0 -50Z" fill="#fff"/><path d="M-18 0L-30 22H-14ZM18 0L30 22H14Z" fill="#e8453c"/><circle cy="-16" r="8" fill="#5cc8ff" stroke="#8a5016" stroke-width="3"/><path d="M-10 12Q0 40 10 12Z" fill="#ffb347"/></g>`}
+function cartel(x,y,txt){const w=txt.length*15+40;return `<g transform="translate(${x} ${y})"><rect x="${-w/2}" y="-24" width="${w}" height="48" rx="14" fill="#382B26"/><rect x="${-w/2+5}" y="-19" width="${w-10}" height="38" rx="10" fill="none" stroke="#DBAD81" stroke-width="2" stroke-dasharray="4 4"/><text y="9" text-anchor="middle" font-size="26" font-weight="800" fill="#DBAD81">${txt}</text></g>`}
+function ola(y,col){return `<path d="M0 ${y}${[0,1,2,3,4,5,6,7,8,9].map(i=>`q25 -14 50 0t50 0`).join('')}V${y+40}H0Z" fill="${col}"/>`}
+
+function fondoZonas(){
+  const z=ZONAS;
+  return `
+  <!-- 1. Bosque mágico -->
+  <rect y="0" width="1000" height="${z[0].y1}" fill="url(#cBosque)"/>
+  ${[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>`<circle cx="${i*95-20}" cy="${150+(i%3)*25}" r="${70+(i%2)*20}" fill="#5aa877" opacity=".55"/>`).join('')}
+  ${arbol(60,200,1.4)}${arbol(300,140,1.1)}${arbol(540,160,1.3)}${arbol(760,130,1.2)}${arbol(950,200,1.5)}
+  <rect y="220" width="1000" height="${z[0].y1-220}" fill="#8bd66a"/>
+  ${hongoS(90,380,1.3)}${hongoS(560,360,1,'#9b72d0')}${hongoS(260,410,.9)}
+  ${[[40,300,'#ff8ab3'],[230,350,'#fff'],[500,300,'#b08cff'],[740,380,'#ffd23c'],[950,300,'#ff8ab3'],[330,260,'#fff']].map(([a,b,col])=>florS(a,b,col)).join('')}
+  ${[[150,90],[420,60],[700,100],[880,70],[620,230]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="7" fill="#fff6a0" opacity=".8"/>`).join('')}
+  ${cartel(820,40,'Bosque mágico')}
+  <g transform="translate(470 18)"><rect x="-6" y="-4" width="118" height="114" rx="18" fill="#fff" opacity=".85"/><image href="img/logo-bentley-kids.png" x="0" y="0" width="106" height="98"/></g>
+
+  <!-- 2. Fondo del mar -->
+  ${ola(z[1].y0-10,'#4fb3e6')}
+  <rect y="${z[1].y0+20}" width="1000" height="${z[1].y1-z[1].y0-20}" fill="url(#cMar)"/>
+  ${[0,1,2,3,4,5,6,7].map(i=>`<circle cx="${80+i*120}" cy="${z[1].y0+60+(i*47)%220}" r="${6+(i%3)*4}" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/>`).join('')}
+  ${pezS(820,z[1].y0+90,1.3,'#ffb347',-1)}${pezS(240,z[1].y0+70,1,'#ff8ab3')}${pezS(600,z[1].y0+260,1.1,'#ffd23c',-1)}${pezS(80,z[1].y0+300,.9,'#9b72d0')}
+  <path d="M0 ${z[1].y1-50}Q250 ${z[1].y1-80} 500 ${z[1].y1-55}T1000 ${z[1].y1-60}V${z[1].y1}H0Z" fill="#f2d79a"/>
+  ${algaS(50,z[1].y1-40,120)}${algaS(80,z[1].y1-40,90,'#2f8a55')}${algaS(560,z[1].y1-50,100)}${algaS(930,z[1].y1-45,140,'#2f8a55')}${algaS(960,z[1].y1-45,100)}
+  <g transform="translate(760 ${z[1].y1-60})"><path d="M0 0V-40M0 -20L-16 -36M0 -26L14 -46" stroke="#ff7a8a" stroke-width="9" stroke-linecap="round"/></g>
+  <g transform="translate(250 ${z[1].y1-50})"><path d="M-30 0Q-34 -26 0 -28Q34 -26 30 0Z" fill="#b5651d"/><rect x="-30" y="-4" width="60" height="22" rx="3" fill="#8a5016"/><rect x="-4" y="-6" width="8" height="10" rx="2" fill="#ffd23c"/></g>
+  ${cartel(180,z[1].y0+40,'Fondo del mar')}
+
+  <!-- 3. Tierra de dulces -->
+  <rect y="${z[2].y0}" width="1000" height="${z[2].y1-z[2].y0}" fill="url(#cDulce)"/>
+  ${[[120,z[2].y0+60],[480,z[2].y0+40],[820,z[2].y0+70]].map(([a,b])=>`<g fill="#fff0f6"><ellipse cx="${a}" cy="${b}" rx="50" ry="20"/><ellipse cx="${a-28}" cy="${b+8}" rx="30" ry="15"/><ellipse cx="${a+30}" cy="${b+8}" rx="32" ry="15"/></g>`).join('')}
+  <path d="M0 ${z[2].y0+260}Q200 ${z[2].y0+200} 420 ${z[2].y0+250}T1000 ${z[2].y0+230}V${z[2].y1}H0Z" fill="#ffc9de"/>
+  <path d="M0 ${z[2].y0+300}${[0,1,2,3,4,5,6,7,8,9].map(()=>`q25 18 50 0t50 0`).join('')}V${z[2].y1}H0Z" fill="#fff"/>
+  ${paletaS(80,z[2].y0+190,1,'#ff6fa8')}${paletaS(950,z[2].y0+150,1.2,'#7ad3ff')}${paletaS(480,z[2].y0+220,.8,'#b08cff')}
+  ${bastonS(200,z[2].y0+260,1)}${bastonS(760,z[2].y0+280,.9)}
+  ${pastelS(130,z[2].y1-20,1.1)}${pastelS(880,z[2].y1-30,.9)}
+  ${[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>`<rect x="${40+i*80}" y="${z[2].y0+330+(i*29)%40}" width="10" height="4" rx="2" fill="${['#e8453c','#5cc8ff','#ffd23c','#7ad36a'][i%4]}" transform="rotate(${i*37} ${45+i*80} ${z[2].y0+332})"/>`).join('')}
+  ${cartel(820,z[2].y0+40,'Tierra de dulces')}
+
+  <!-- 4. Dinosaurios -->
+  <rect y="${z[3].y0}" width="1000" height="${z[3].y1-z[3].y0}" fill="url(#cDino)"/>
+  <path d="M560 ${z[3].y0+230}L700 ${z[3].y0+60}Q720 ${z[3].y0+48} 740 ${z[3].y0+60}L900 ${z[3].y0+230}Z" fill="#8a6a5a"/>
+  <path d="M690 ${z[3].y0+70}Q720 ${z[3].y0+40} 750 ${z[3].y0+70}L740 ${z[3].y0+110}Q725 ${z[3].y0+90} 715 ${z[3].y0+120}L700 ${z[3].y0+100}Z" fill="#ff7a2a"/>
+  ${[0,1,2].map(i=>`<circle cx="${710+i*14}" cy="${z[3].y0+20-i*16}" r="${12+i*5}" fill="#cfc6c0" opacity=".7"/>`).join('')}
+  <path d="M0 ${z[3].y0+250}Q250 ${z[3].y0+190} 520 ${z[3].y0+240}T1000 ${z[3].y0+220}V${z[3].y1}H0Z" fill="#9bd46a"/>
+  <path d="M0 ${z[3].y0+330}Q300 ${z[3].y0+290} 600 ${z[3].y0+330}T1000 ${z[3].y0+320}V${z[3].y1}H0Z" fill="#7ac255"/>
+  ${palmaS(40,z[3].y0+300,1.1)}${palmaS(960,z[3].y0+340,1.2)}${palmaS(500,z[3].y0+250,.8)}
+  ${dinoS(230,z[3].y0+250,1,'#6cbf5a')}${dinoS(940,z[3].y1-20,.8,'#5cc8ff',-1)}
+  ${huevoS(470,z[3].y1-30,1,'#7ad36a')}${huevoS(510,z[3].y1-24,.8,'#ff8ab3')}${huevoS(60,z[3].y1-40,.9,'#5cc8ff')}
+  ${cartel(650,z[3].y0+30,'Dinosaurios')}
+
+  <!-- 5. Espacio -->
+  <rect y="${z[4].y0}" width="1000" height="${z[4].y1-z[4].y0}" fill="url(#cEspacio)"/>
+  ${Array.from({length:60},(_,i)=>`<circle cx="${(i*137)%1000}" cy="${z[4].y0+10+(i*71)%(z[4].y1-z[4].y0-20)}" r="${1+(i%3)}" fill="#fff" opacity="${.4+(i%4)*.15}"/>`).join('')}
+  ${planetaS(820,z[4].y0+110,46,'#ffb347','#ffe0a8')}${planetaS(650,z[4].y1-70,30,'#7ad3ff')}${planetaS(900,z[4].y1-90,26,'#ff8ab3')}
+  <circle cx="70" cy="${z[4].y0+60}" r="26" fill="#f4f1e0"/><circle cx="62" cy="${z[4].y0+52}" r="5" fill="#d8d2b8"/><circle cx="80" cy="${z[4].y0+70}" r="7" fill="#d8d2b8"/>
+  ${coheteS(260,z[4].y0+90,1)}
+  ${[[700,z[4].y1-200],[80,z[4].y1-40]].map(([a,b])=>`<path d="M${a} ${b}l6 -14l6 14l14 2l-10 10l3 14l-13 -7l-13 7l3 -14l-10 -10z" fill="#ffd23c"/>`).join('')}
+  ${cartel(820,z[4].y0+230,'Espacio')}`;
+}
+
+function pintarMapa(){
+  let d=`M${LISTA[0].x} ${LISTA[0].y}`;
+  for(let i=1;i<LISTA.length;i++){const a=LISTA[i-1],b=LISTA[i],my=(a.y+b.y)/2;d+=` C${a.x} ${my},${b.x} ${my},${b.x} ${b.y}`}
+  /* En el celular las casillas se agrandan para que el dedo de un niño atine */
+  const kN=$('mapaW').clientWidth<600?1.45:1;
+  const nodos=LISTA.map((n,i)=>{
+    const j=PJ.JUEGOS[n.id],ok=existe(n.id)&&abierto(i),s=PJ.prog.st[n.id]||0;
+    const top=ok?(s?'url(#gOro)':'url(#gBeige)'):'url(#gGris)',base=ok?(s?'#b9850b':'#a8763f'):'#9aa3ad';
+    const nom=existe(n.id)?j.nom:(PRONTO[n.id]||'Muy pronto');
+    const st=`<text y="58" text-anchor="middle" font-size="24" letter-spacing="2" paint-order="stroke" stroke="#382B2666" stroke-width="2">${[0,1,2].map(k=>`<tspan fill="${k<s?'#ffc93c':'#ffffffdd'}">★</tspan>`).join('')}</text>`;
+    return `<g class="nodo" data-i="${i}" transform="translate(${n.x} ${n.y}) scale(${kN})" tabindex="0" role="button" aria-label="${i+1}. ${nom}">
+      <ellipse cy="20" rx="46" ry="13" fill="#2a1a10" opacity=".22"/>
+      <g class="b"><ellipse cy="9" rx="38" ry="20" fill="${base}"/><rect x="-38" y="-4" width="76" height="13" fill="${base}"/><ellipse cy="-4" rx="38" ry="20" fill="${top}" stroke="#fff" stroke-width="4"/>
+      <text y="5" text-anchor="middle" font-size="28" font-weight="800" fill="#382B26">${i+1}</text></g>
+      ${st}<text y="86" text-anchor="middle" font-size="19" font-weight="800" fill="#382B26" paint-order="stroke" stroke="#fff" stroke-width="5">${nom}</text></g>`;
+  }).join('');
+  $('tablero').innerHTML=`
+  <defs>
+   <linearGradient id="cieloA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fcdf5"/><stop offset="1" stop-color="#e8f6ff"/></linearGradient>
+   <linearGradient id="cieloB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ad3f2"/><stop offset="1" stop-color="#eaf7ff"/></linearGradient>
+   <linearGradient id="cieloC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9a8"/><stop offset="1" stop-color="#ffeedd"/></linearGradient>
+   <linearGradient id="cBosque" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86d3c9"/><stop offset="1" stop-color="#e2f7d2"/></linearGradient>
+   <linearGradient id="cMar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fa6dd"/><stop offset="1" stop-color="#1f6fb0"/></linearGradient>
+   <linearGradient id="cDulce" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd6ea"/><stop offset="1" stop-color="#fff2f8"/></linearGradient>
+   <linearGradient id="cDino" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9a8"/><stop offset="1" stop-color="#ffefd6"/></linearGradient>
+   <linearGradient id="cEspacio" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2466"/><stop offset="1" stop-color="#0f0d33"/></linearGradient>
+   <radialGradient id="gHoja" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#7fd06a"/><stop offset="1" stop-color="#2f7d34"/></radialGradient>
+   <radialGradient id="gOro" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff2b0"/><stop offset=".45" stop-color="#ffcf3f"/><stop offset="1" stop-color="#e5a10e"/></radialGradient>
+   <radialGradient id="gBeige" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff6ea"/><stop offset=".5" stop-color="#ecc99c"/><stop offset="1" stop-color="#c8935a"/></radialGradient>
+   <radialGradient id="gGris" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#b3bcc6"/></radialGradient>
+  </defs>
+  ${fondoZonas()}
+  <path d="${d}" fill="none" stroke="#a8763f" stroke-width="34" stroke-linecap="round" opacity=".55"/>
+  <path d="${d}" fill="none" stroke="#f3ddb8" stroke-width="26" stroke-linecap="round"/>
+  <path d="${d}" fill="none" stroke="#8A5016" stroke-width="3" stroke-dasharray="8 12" stroke-linecap="round" opacity=".6"/>
+  ${nodos}`;
+  const tot=LISTA.reduce((a,n)=>a+(PJ.prog.st[n.id]||0),0);
+  $('total').innerHTML=`<b>★</b> ${tot}/${LISTA.length*3}`;
+  ponerTok();
+}
+
+/* Paco caminando por el mundo */
+const tok={x:0,y:0,tx:0,ty:0,face:0,listo:null,camino:[]};
+const tctx=$('tok').getContext('2d');let mRaf=0,mUlt=0;
+function ponerTok(){
+  const n=LISTA[PJ.prog.pos]||LISTA[0];
+  if(!tok.x){tok.x=tok.tx=n.x;tok.y=tok.ty=n.y-10}
+  if(!mRaf){mUlt=performance.now();mRaf=requestAnimationFrame(mapLoop)}
+}
+function mapLoop(ts){
+  if($('mapa').hidden){mRaf=0;return}
+  const dt=clamp((ts-mUlt)/1000,0,.05);mUlt=ts;
+  if(tok.camino.length&&Math.hypot(tok.tx-tok.x,tok.ty-tok.y)<3){const p=tok.camino.shift();tok.tx=p.x;tok.ty=p.y-10}
+  const dx=tok.tx-tok.x,dy=tok.ty-tok.y,d=Math.hypot(dx,dy);
+  let st=Object.keys(PJ.prog.st).length?'saludo':'quieto';
+  if(d>2){const v=Math.min(d,420*dt);tok.x+=dx/d*v;tok.y+=dy/d*v;st='camina';if(Math.abs(dx)>1)tok.face=dx>0?1:-1}
+  else if(!tok.camino.length&&tok.listo){const f=tok.listo;tok.listo=null;f()}
+  const t=$('tok');t.style.left=(tok.x/10)+'%';t.style.top=(tok.y/VH*100)+'%';
+  if(window.PacoMapa){PacoMapa.pose({st,t:ts/1000,face:tok.face});PacoMapa.lienzo(tctx,300,360)}
+  mRaf=requestAnimationFrame(mapLoop);
+}
+window.PacoMapa=window.crearPacoAnim?window.crearPacoAnim():null;
+function irA(i){
+  const n=LISTA[i];if(!n)return;
+  if(!existe(n.id)){PJ.son(200,.08);return PJ.modal(`${PJ.RET?`<img src="${PJ.RET}" alt="">`:''}<h3>¡Muy pronto!</h3><p>Paco todavía está preparando <b>${PRONTO[n.id]||'este juego'}</b>.</p><div class="acc"><button class="btn" data-a="cerrar">Entendido</button></div>`)}
+  if(!abierto(i)){PJ.son(200,.08);return PJ.modal(`${PJ.RET?`<img src="${PJ.RET}" alt="">`:''}<h3>Juego bloqueado</h3><p>Gana al menos una estrella en <b>${PJ.JUEGOS[LISTA[i-1].id].nom}</b>.</p><div class="acc"><button class="btn" data-a="cerrar">Entendido</button></div>`)}
+  const desde=PJ.prog.pos||0;PJ.prog.pos=i;PJ.guardar();PJ.son(520,.06);
+  /* Paco ya está en esa casilla: abrir el juego sin caminar (antes el ciclo de abajo no terminaba y congelaba la página) */
+  if(i===desde){tok.camino=[];tok.listo=null;return PJ.intro(n.id)}
+  /* camina por las casillas intermedias (máximo 4 para no tardar) */
+  const paso=i>desde?1:-1,ruta=[];for(let k=desde+paso;k!==i;k+=paso)ruta.push(LISTA[k]);
+  tok.camino=[...ruta.slice(-3),n];tok.tx=tok.x;tok.ty=tok.y;
+  tok.listo=()=>setTimeout(()=>PJ.intro(n.id),150);
+  const r=$('mapaW').getBoundingClientRect(),yy=r.top+scrollY+r.height*(n.y/VH)-innerHeight/2;
+  window.scrollTo({top:yy,behavior:'smooth'});
+}
+PJ.irA=id=>irA(LISTA.findIndex(n=>n.id===id));
+PJ.onSalir=pintarMapa;
+$('tablero').addEventListener('click',e=>{const g=e.target.closest('.nodo');if(g)irA(+g.dataset.i)});
+$('tablero').addEventListener('keydown',e=>{const g=e.target.closest('.nodo');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();irA(+g.dataset.i)}});
+
+/* Al girar el celular cambia el ancho: volver a pintar el tablero con el tamaño de casilla que toca */
+let rsz=0;addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(()=>{if(!$('mapa').hidden)pintarMapa()},200)});
+
+/* ---------- Jugador ---------- */
+function verJugador(){const p=PJ.perfil,b=$('jugador');b.hidden=!p;if(p)b.innerHTML=`<span>${p.ava}</span>${PJ.esc(p.nom)}`}
+$('jugador').onclick=()=>PJ.elegirJugador();
+PJ.onPerfil=()=>{tok.x=0;verJugador();pintarMapa();window.scrollTo({top:0})};
+
+/* ---------- Arranque ---------- */
+function start(d){PJ.cargar(d);verJugador();pintarMapa();if(!PJ.perfil)PJ.elegirJugador()}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>PJ.prog);
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
